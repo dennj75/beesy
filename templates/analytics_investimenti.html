@@ -1,0 +1,587 @@
+{% extends "base.html" %} {% block title %}{{ _('Statistiche Investimenti') }}{%
+endblock %} {% block content %}
+<div class="container mt-4">
+  <h1 class="main-title text-center mb-4">{{ titolo_pagina }}</h1>
+
+  <!-- KPI PRINCIPALI SPLIT PATRIMONIO -->
+  <div class="row g-3 mb-5">
+    <!-- BOX 1: TOTALE GENERALE -->
+    <div class="col-md-4">
+      <div
+        class="card shadow p-3 h-100"
+        style="
+          background-color: #1a1a1a !important;
+          border: 1px solid #333;
+          border-left: 4px solid #f39c12 !important;
+        "
+      >
+        <small class="text-uppercase fw-bold" style="color: #aaa"
+          >🏦 {{ _('Patrimonio Totale Investimenti') }}</small
+        >
+        <h3 class="mt-2 mb-1 fw-bold" style="color: #f39c12">
+          {{ "%.2f"|format(patrimonio_totale_reale) }} {{ simbolo_valuta }}
+        </h3>
+        <small style="color: #888">
+          {{ _('Totale versato da banca:') }}
+          <strong
+            >{{ "%.2f"|format(totale_banca_investimenti) }} {{ simbolo_valuta
+            }}</strong
+          >
+        </small>
+      </div>
+    </div>
+
+    <!-- BOX 2: NUOVI INVESTIMENTI MONITORATI -->
+    <div class="col-md-4">
+      <div
+        class="card shadow p-3 h-100"
+        style="
+          background-color: #1a1a1a !important;
+          border: 1px solid #333;
+          border-left: 4px solid #3498db !important;
+        "
+      >
+        <small class="text-uppercase fw-bold" style="color: #aaa"
+          >🎯 {{ _('Portafoglio Monitorato (Attivi)') }}</small
+        >
+        <h3 class="mt-2 mb-1 fw-bold" style="color: #3498db">
+          {{ "%.2f"|format(totale_valore_attuale) }} {{ simbolo_valuta }}
+        </h3>
+        <div class="small">
+          <span style="color: #888"
+            >{{ _('Su') }} {{ "%.2f"|format(totale_capitale) }} {{
+            simbolo_valuta }}</span
+          >
+          <span
+            class="ms-2 fw-bold"
+            style="color: {% if rendimento_totale_portafoglio >= 0 %}#2ecc71{% else %}#e74c3c{% endif %};"
+          >
+            ({{ "+" if rendimento_totale_portafoglio >= 0 else "" }}{{
+            "%.2f"|format(rendimento_totale_portafoglio) }} {{ simbolo_valuta }}
+            | {{ "%.1f"|format(perc_rendimento_totale) }}%)
+          </span>
+        </div>
+        <small class="d-block mt-1" style="color: #777; font-size: 0.78rem">
+          🛡️ {{ _('Rendimento Reale (vs Inflazione') }} 2%):
+          <strong>{{ "%.1f"|format(rendimento_reale_percentuale) }}%</strong>
+        </small>
+      </div>
+    </div>
+
+    <!-- BOX 3: VECCHI INVESTIMENTI / ACCUMULO CSV -->
+    <div class="col-md-4">
+      <div
+        class="card shadow p-3 h-100"
+        style="
+          background-color: #1a1a1a !important;
+          border: 1px solid #333;
+          border-left: 4px solid #9b59b6 !important;
+        "
+      >
+        <small class="text-uppercase fw-bold" style="color: #aaa"
+          >🗄️ {{ _('Altri Investimenti / Accumulo Storico') }}</small
+        >
+        <h3 class="mt-2 mb-1 fw-bold" style="color: #bb8fce">
+          {{ "%.2f"|format(altri_investimenti_accumulo) }} {{ simbolo_valuta }}
+        </h3>
+        <small style="color: #888">
+          {{ _('Quote PAC e storici da CSV non tracciati singolarmente') }}
+        </small>
+      </div>
+    </div>
+  </div>
+
+  <!-- FORM AGGIUNGI NUOVO INVESTIMENTO -->
+  <div
+    class="card shadow p-4 mb-5"
+    style="background-color: #1a1a1a; border: 1px solid #3498db"
+  >
+    <h4 style="color: #3498db" class="mb-3">
+      ➕ {{ _('Aggiungi Nuovo Investimento') }}
+    </h4>
+    <form action="{{ url_for('add_asset') }}" method="POST" class="row g-3">
+      <div class="col-md-4">
+        <input
+          type="text"
+          name="nome_asset"
+          class="form-control bg-dark text-white border-secondary"
+          placeholder="{{ _('Nome (es. Buono Postale / Fondo)') }}"
+          required
+        />
+      </div>
+      <div class="col-md-3">
+        <input
+          type="number"
+          step="0.01"
+          name="capitale_investito"
+          class="form-control bg-dark text-white border-secondary"
+          placeholder="{{ _('Capitale Investito') }} {{ simbolo_valuta }}"
+          required
+        />
+      </div>
+      <div class="col-md-3">
+        <input
+          type="number"
+          step="0.01"
+          name="valore_attuale"
+          class="form-control bg-dark text-white border-secondary"
+          placeholder="{{ _('Valore Iniziale') }} {{ simbolo_valuta }}"
+          required
+        />
+      </div>
+      <div class="col-md-2">
+        <button type="submit" class="btn btn-primary w-100 fw-bold">
+          {{ _('Salva') }}
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- TABELLA PERFORMANCE INVESTIMENTI ATTIVI -->
+  <div
+    class="card shadow p-4 mb-5"
+    style="background-color: #1a1a1a !important; border: 1px solid #333"
+  >
+    <h4 class="mb-4" style="color: #eee">
+      🎯 {{ _('Performance e Registrazione Mese per Asset') }}
+    </h4>
+
+    {% if lista_assets %}
+    <div class="table-responsive">
+      <table class="table table-dark table-hover align-middle mb-0">
+        <thead>
+          <tr>
+            <th>{{ _('Nome Asset') }}</th>
+            <th>{{ _('Costo Storico') }}</th>
+            <th>{{ _('Valore Attuale') }}</th>
+            <th>{{ _('Rendimento') }}</th>
+            <th class="text-end">{{ _('Registra Valore Mese') }}</th>
+            <th class="text-center">{{ _('Azioni') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for asset in lista_assets %}
+          <tr>
+            <td>
+              <form
+                action="{{ url_for('modifica_asset', asset_id=asset['id']) }}"
+                method="POST"
+                class="d-flex align-items-center m-0"
+              >
+                <input
+                  type="text"
+                  name="nuovo_nome"
+                  value="{{ asset['nome'] }}"
+                  class="form-control form-control-sm bg-dark text-white border-0 p-1"
+                  style="
+                    background: #222 !important;
+                    font-weight: bold;
+                    min-width: 150px;
+                    border-radius: 4px;
+                  "
+                  required
+                />
+                <button
+                  type="submit"
+                  class="btn btn-sm p-0 ms-2 bg-transparent border-0"
+                  title="{{ _('Conferma cambio nome') }}"
+                >
+                  💾
+                </button>
+              </form>
+            </td>
+            <td>{{ "%.2f"|format(asset['capitale']) }} {{ simbolo_valuta }}</td>
+            <td class="fw-bold">
+              {{ "%.2f"|format(asset['valore']) }} {{ simbolo_valuta }}
+            </td>
+            <td
+              class="fw-bold"
+              style="color: {% if asset['rendimento'] >= 0 %}#2ecc71{% else %}#e74c3c{% endif %};"
+            >
+              {{ "+" if asset['rendimento'] >= 0 else "" }}{{
+              "%.2f"|format(asset['rendimento']) }} {{ simbolo_valuta }}
+              <small>({{ "%.1f"|format(asset['perc_rendimento']) }}%)</small>
+            </td>
+            <td class="text-end">
+              <form
+                action="{{ url_for('update_asset_value') }}"
+                method="POST"
+                class="d-flex align-items-center justify-content-end m-0"
+              >
+                <input
+                  type="hidden"
+                  name="asset_id"
+                  value="{{ asset['id'] }}"
+                />
+                <input
+                  type="number"
+                  step="0.01"
+                  name="nuovo_valore"
+                  class="form-control form-control-sm bg-dark text-white me-2"
+                  placeholder="{{ _('Nuovo importo') }}"
+                  style="max-width: 120px"
+                  required
+                />
+                <button
+                  type="submit"
+                  class="btn btn-sm btn-outline-info"
+                  title="{{ _('Salva rilevazione mese') }}"
+                >
+                  💾
+                </button>
+              </form>
+            </td>
+            <td class="text-center text-nowrap">
+              <!-- PULSANTE GRAFICO SINGOLO -->
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-warning me-1"
+                onclick="apriGraficoSingolo('{{ asset['id'] }}')"
+                title="{{ _('Vedi andamento singolo') }}"
+              >
+                📈
+              </button>
+              <!-- PULSANTE CHIUDI INVESTIMENTO -->
+              <form
+                action="{{ url_for('toggle_stato_asset', asset_id=asset['id']) }}"
+                method="POST"
+                class="d-inline m-0"
+                onsubmit="return confirm('{{ _('Vuoi chiudere e archiviare questo investimento? Non verrà più conteggiato nel patrimonio attivo.') }}');"
+              >
+                <button
+                  type="submit"
+                  class="btn btn-sm btn-outline-secondary"
+                  title="{{ _('Chiudi e archivia investimento') }}"
+                >
+                  🔒
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="text-center" style="color: #888; padding: 40px">
+      📭 {{ _('Nessun investimento attivo. Aggiungine uno qui sopra per
+      iniziare!') }}
+    </p>
+    {% endif %}
+  </div>
+
+  <!-- SEZIONE ARCHIVIO INVESTIMENTI CHIUSI -->
+  {% if lista_assets_chiusi %}
+  <div
+    class="card shadow p-4 mb-5"
+    style="background-color: #141414 !important; border: 1px dashed #444"
+  >
+    <h5 class="mb-3" style="color: #888">
+      🗄️ {{ _('Archivio Investimenti Chiusi (Storico)') }}
+    </h5>
+    <div class="table-responsive">
+      <table
+        class="table table-dark table-sm align-middle mb-0"
+        style="opacity: 0.85"
+      >
+        <thead>
+          <tr>
+            <th>{{ _('Nome Asset') }}</th>
+            <th>{{ _('Capitale Iniziale') }}</th>
+            <th>{{ _('Valore Finale') }}</th>
+            <th>{{ _('Risultato Finale') }}</th>
+            <th class="text-center">{{ _('Azioni') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for asset in lista_assets_chiusi %}
+          <tr>
+            <td class="text-muted fw-bold">{{ asset['nome'] }}</td>
+            <td>{{ "%.2f"|format(asset['capitale']) }} {{ simbolo_valuta }}</td>
+            <td>{{ "%.2f"|format(asset['valore']) }} {{ simbolo_valuta }}</td>
+            <td
+              style="color: {% if asset['rendimento'] >= 0 %}#2ecc71{% else %}#e74c3c{% endif %};"
+            >
+              {{ "+" if asset['rendimento'] >= 0 else "" }}{{
+              "%.2f"|format(asset['rendimento']) }} {{ simbolo_valuta }} ({{
+              "%.1f"|format(asset['perc_rendimento']) }}%)
+            </td>
+            <td class="text-center text-nowrap">
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-warning me-1"
+                onclick="apriGraficoSingolo('{{ asset['id'] }}')"
+                title="{{ _('Vedi grafico storico') }}"
+              >
+                📈
+              </button>
+              <form
+                action="{{ url_for('toggle_stato_asset', asset_id=asset['id']) }}"
+                method="POST"
+                class="d-inline m-0"
+                onsubmit="return confirm('{{ _('Vuoi riaprire questo investimento e rimetterlo tra gli attivi?') }}');"
+              >
+                <button
+                  type="submit"
+                  class="btn btn-sm btn-outline-success"
+                  title="{{ _('Riapri investimento') }}"
+                >
+                  🔓
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- GRAFICO STORICO & TABELLA CRONOLOGIA -->
+  <div class="row mb-5 pb-5">
+    <div class="col-md-7 mb-4">
+      <div
+        class="card shadow p-4"
+        style="
+          background-color: #1a1a1a;
+          border: 1px solid #333;
+          min-height: 380px;
+        "
+      >
+        <h4 style="color: #3498db" class="mb-4">
+          📈 {{ _('Andamento Storico Portafoglio') }}
+        </h4>
+        <div style="position: relative; height: 280px; width: 100%">
+          <canvas id="chartStoricoInvestimenti"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-5 mb-4">
+      <div
+        class="card shadow p-4"
+        style="
+          background-color: #1a1a1a;
+          border: 1px solid #333;
+          min-height: 380px;
+        "
+      >
+        <h4 class="text-danger mb-3">⏳ {{ _('Storico Rilevazioni Mese') }}</h4>
+
+        <div
+          class="historical-surveys-wrapper p-2 rounded"
+          style="background-color: #121212; border: 1px solid #2a2a2a"
+        >
+          <div
+            class="table-responsive"
+            style="max-height: 260px; overflow-y: auto"
+          >
+            <table
+              class="table table-dark table-sm table-hover mb-0 align-middle"
+            >
+              <thead>
+                <tr>
+                  <th>{{ _('Data') }}</th>
+                  <th>{{ _('Asset') }}</th>
+                  <th class="text-end">{{ _('Valore') }}</th>
+                  <th class="text-center">❌</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% if cronologia_fiat %} {% for hist in cronologia_fiat %}
+                <tr>
+                  <td class="small text-muted text-nowrap">
+                    {{ hist['data_rilevazione'][:10] }}
+                  </td>
+                  <td
+                    class="small text-info fw-bold text-truncate"
+                    style="max-width: 120px"
+                    title="{{ hist['nome_asset'] }}"
+                  >
+                    {{ hist['nome_asset'] }}
+                  </td>
+                  <td class="small fw-bold text-end text-nowrap">
+                    {{ "%.2f"|format(hist['valore_rilevato']) }} {{
+                    simbolo_valuta }}
+                  </td>
+                  <td class="text-center">
+                    <form
+                      action="{{ url_for('elimina_cronologia', history_id=hist['id'], tipo='EURO') }}"
+                      method="POST"
+                      onsubmit="return confirm('{{ _('Sicuro di voler eliminare questa rilevazione?') }}');"
+                      class="m-0 p-0"
+                    >
+                      <button
+                        type="submit"
+                        class="btn btn-sm p-0 border-0 bg-transparent text-danger fw-bold"
+                        title="{{ _('Elimina') }}"
+                      >
+                        ✖
+                      </button>
+                    </form>
+                  </td>
+                </tr>
+                {% endfor %} {% else %}
+                <tr>
+                  <td colspan="4" class="text-muted text-center small py-3">
+                    {{ _('Nessuna rilevazione salvata finora.') }}
+                  </td>
+                </tr>
+                {% endif %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL GRAFICO SINGOLO ASSET -->
+<div
+  class="modal fade"
+  id="modalGraficoSingolo"
+  tabindex="-1"
+  aria-labelledby="modalGraficoTitolo"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content bg-dark text-white border-secondary">
+      <!-- HEADER CON PULSANTE X -->
+      <div
+        class="modal-header border-secondary d-flex justify-content-between align-items-center"
+      >
+        <h5 class="modal-title text-warning" id="titoloGraficoSingolo">
+          📈 Andamento Asset
+        </h5>
+        <button
+          type="button"
+          class="btn-close btn-close-white"
+          data-bs-dismiss="modal"
+          aria-label="{{ _('Chiudi') }}"
+        ></button>
+      </div>
+
+      <!-- CORPO CON IL CANVAS DEL GRAFICO -->
+      <div class="modal-body">
+        <div style="position: relative; height: 320px; width: 100%">
+          <canvas id="canvasGraficoSingolo"></canvas>
+        </div>
+      </div>
+
+      <!-- FOOTER CON PULSANTE CHIUDI -->
+      <div class="modal-footer border-secondary">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          {{ _('Chiudi') }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SCRIPT CHART.JS PER IL GRAFICO DEGLI INVESTIMENTI -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  // 1. Dichiarazione delle variabili (fondamentale che stiano fuori e prima della funzione!)
+    const storicoSingoliData = {{ storico_singoli_json | safe if storico_singoli_json else '{}' }};
+    let chartSingoloInstance = null;
+  document.addEventListener('DOMContentLoaded', function() {
+      const canvasStorico = document.getElementById('chartStoricoInvestimenti');
+      if (canvasStorico) {
+          const ctx = canvasStorico.getContext('2d');
+          const dateLabels = {{ date_fiat | tojson | safe if date_fiat else '[]' }};
+          const valoriData = {{ valori_fiat | tojson | safe if valori_fiat else '[]' }};
+
+          if (dateLabels.length > 0) {
+              new Chart(ctx, {
+                  type: 'line',
+                  data: {
+                      labels: dateLabels,
+                      datasets: [{
+                          label: 'Valore Portafoglio ({{ simbolo_valuta }})',
+                          data: valoriData,
+                          borderColor: '#3498db',
+                          backgroundColor: 'rgba(52, 152, 219, 0.05)',
+                          borderWidth: 3,
+                          pointBackgroundColor: '#ffffff',
+                          pointBorderColor: '#3498db',
+                          pointRadius: 4,
+                          tension: 0.15,
+                          fill: true
+                      }]
+                  },
+                  options: {
+                      responsive: true,
+                      maintainAspectRatio: false,
+                      plugins: { legend: { display: false } },
+                      scales: {
+                          x: { grid: { color: '#2a2a2a' }, ticks: { color: '#aaa' } },
+                          y: { grid: { color: '#2a2a2a' }, ticks: { color: '#aaa' } }
+                      }
+                  }
+              });
+          } else {
+              ctx.font = "14px sans-serif";
+              ctx.fillStyle = "#888";
+              ctx.textAlign = "center";
+              ctx.fillText("Nessuno storico registrato finora.", canvasStorico.width / 2, canvasStorico.height / 2);
+          }
+      }
+  });
+  function apriGraficoSingolo(assetId) {
+        // Convertiamo l'ID in stringa per sicurezza in modo da beccare la chiave nel dizionario
+        const assetIdStr = String(assetId);
+        const datiAsset = storicoSingoliData[assetIdStr] || storicoSingoliData[Number(assetId)];
+
+        const titoloEl = document.getElementById('titoloGraficoSingolo');
+        const canvas = document.getElementById('canvasGraficoSingolo');
+
+        if (!datiAsset || !datiAsset.valori || datiAsset.valori.length === 0) {
+            alert("Nessuno storico rilevato per questo singolo investimento. (ID cercato: " + assetId + ")");
+            return;
+        }
+
+        titoloEl.textContent = "📈 " + datiAsset.nome;
+
+        const modalEl = document.getElementById('modalGraficoSingolo');
+        const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+        modal.show();
+
+        setTimeout(() => {
+            if (chartSingoloInstance) {
+                chartSingoloInstance.destroy();
+            }
+            const ctx = canvas.getContext('2d');
+            chartSingoloInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: datiAsset.date,
+                    datasets: [{
+                        label: 'Valore ({{ simbolo_valuta }})',
+                        data: datiAsset.valori,
+                        borderColor: '#f39c12',
+                        backgroundColor: 'rgba(243, 156, 18, 0.1)',
+                        borderWidth: 3,
+                        pointBackgroundColor: '#ffffff',
+                        pointBorderColor: '#f39c12',
+                        pointRadius: 5,
+                        tension: 0.15,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { color: '#2a2a2a' }, ticks: { color: '#aaa' } },
+                        y: { grid: { color: '#2a2a2a' }, ticks: { color: '#aaa' } }
+                    }
+                }
+            });
+        }, 200);
+    }
+</script>
+{% endblock %}

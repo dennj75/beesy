@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-12 22:30+0100\n"
-"PO-Revision-Date: 2026-11-12 22:40+0100\n"
+"POT-Creation-Date: 2026-11-15 23:22+0100\n"
+"PO-Revision-Date: 2026-11-15 23:35+0100\n"
 "Last-Translator: \n"
 "Language-Team: en <LL@li.org>\n"
 "Language: en\n"
@@ -19,7 +19,7 @@ msgstr ""
 "Generated-By: Babel 2.18.0\n"
 "X-Generator: Poedit 3.10\n"
 
-#: app.py:110 templates/analytics.html:10 templates/analytics_banca.html:46
+#: app.py:110 templates/analytics.html:11 templates/analytics_banca.html:46
 msgid "Entrate"
 msgstr "Revenue"
 
@@ -355,269 +355,204 @@ msgstr "On-chain"
 msgid "Importo non valido"
 msgstr "Invalid amount"
 
-#: app.py:2010
+#: app.py:1864
 #, python-format
 msgid "Statistiche %(simbolo)s"
 msgstr "Statistics %(simbolo)s"
 
-#: app.py:2011
+#: app.py:1865
 msgid "Statistiche Lightning (⚡)"
 msgstr "Statistics Lightning (⚡️)"
 
-#: app.py:2012
+#: app.py:1866
 msgid "Statistiche On-chain (₿)"
 msgstr "Statistics On-chain (₿)"
 
-#: app.py:2127 templates/analytics.html:2 templates/base.html:220
+#: app.py:1875 templates/analytics.html:1 templates/base.html:220
 #: templates/base.html:232 templates/base.html:247
 msgid "Statistiche"
 msgstr "Statistics"
 
-#: app.py:2226 templates/analytics_banca.html:1
+#: app.py:1963 templates/analytics_banca.html:1
 msgid "Statistiche Conto Banca"
 msgstr "Bank Account Statistics"
 
-#: templates/analytics.html:24 templates/analytics_banca.html:57
+#: app.py:2055 templates/analytics_contanti.html:1
+msgid "Statistiche Contante"
+msgstr "Cash Statistics"
+
+#: app.py:2201
+msgid "Statistiche & Gestione Investimenti"
+msgstr "Statistics & Investment Management"
+
+#: app.py:2429
+msgid "Statistiche Fondo Pensione"
+msgstr "Pension Fund Statistics"
+
+#: templates/analytics.html:25 templates/analytics_banca.html:57
 msgid "Uscite"
 msgstr "Exits"
 
-#: templates/analytics.html:38 templates/analytics_banca.html:68
+#: templates/analytics.html:39 templates/analytics_banca.html:68
 msgid "Delta (Bilancio)"
 msgstr "Delta (Budget)"
 
-#: templates/analytics.html:68 templates/analytics_banca.html:89
+#: templates/analytics.html:59 templates/analytics_banca.html:89
 msgid "📈 Savings Rate (Efficienza del Risparmio)"
 msgstr "📈 Savings Rate (Savings Efficiency)"
 
-#: templates/analytics.html:87 templates/analytics_banca.html:107
+#: templates/analytics.html:77 templates/analytics_banca.html:107
 msgid "Livello Leggenda!"
 msgstr "Legend Level!"
 
-#: templates/analytics.html:89 templates/analytics_banca.html:108
+#: templates/analytics.html:78 templates/analytics_banca.html:108
 msgid "Ottimo lavoro!"
 msgstr "Great job!"
 
-#: templates/analytics.html:91 templates/analytics_banca.html:109
+#: templates/analytics.html:79 templates/analytics_banca.html:109
 msgid "Buono, ma ottimizzabile."
 msgstr "Good, but can be optimized."
 
-#: templates/analytics.html:93 templates/analytics_banca.html:110
+#: templates/analytics.html:80 templates/analytics_banca.html:110
 msgid "Deficit mensile."
 msgstr "Monthly deficit."
 
-#: templates/analytics.html:107 templates/analytics_banca.html:130
+#: templates/analytics.html:101 templates/analytics_banca.html:130
+#: templates/analytics_contanti.html:67 templates/analytics_pensione.html:67
 msgid "VISTA MENSILE"
 msgstr "MONTHLY VIEW"
 
-#: templates/analytics.html:112 templates/analytics_banca.html:146
+#: templates/analytics.html:117 templates/analytics_banca.html:146
+#: templates/analytics_contanti.html:83 templates/analytics_pensione.html:83
 msgid "VISTA ANNUALE"
 msgstr "ANNUAL VIEW"
 
-#: templates/analytics.html:117 templates/analytics_banca.html:162
+#: templates/analytics.html:133 templates/analytics_banca.html:162
+#: templates/analytics_contanti.html:99 templates/analytics_pensione.html:99
 msgid "Totale Storico"
 msgstr "Historical Total"
 
-#: templates/analytics.html:128 templates/analytics_banca.html:182
+#: templates/analytics.html:153 templates/analytics_banca.html:182
+#: templates/analytics_contanti.html:119 templates/analytics_pensione.html:119
 msgid "Mese specifico"
 msgstr "Specific month"
 
-#: templates/analytics.html:140 templates/analytics_banca.html:195
+#: templates/analytics.html:166 templates/analytics_banca.html:195
+#: templates/analytics_contanti.html:132 templates/analytics_pensione.html:132
 msgid "oppure"
 msgstr "or"
 
-#: templates/analytics.html:143 templates/analytics_banca.html:199
+#: templates/analytics.html:170 templates/analytics_banca.html:199
+#: templates/analytics_contanti.html:136 templates/analytics_pensione.html:136
 msgid "Solo Anno"
 msgstr "Only Year"
 
-#: templates/analytics.html:159 templates/analytics_banca.html:223
+#: templates/analytics.html:194 templates/analytics_banca.html:223
+#: templates/analytics_contanti.html:160 templates/analytics_pensione.html:160
 msgid "Filtra"
 msgstr "Filter"
 
-#: templates/analytics.html:162 templates/analytics_banca.html:238
+#: templates/analytics.html:209 templates/analytics_banca.html:238
+#: templates/analytics_contanti.html:175 templates/analytics_pensione.html:175
 msgid "Reset"
 msgstr "Reset"
 
-#: templates/analytics.html:165 templates/analytics_banca.html:251
+#: templates/analytics.html:222 templates/analytics_banca.html:251
+#: templates/analytics_contanti.html:188 templates/analytics_pensione.html:188
 msgid "Esporta Report"
 msgstr "Export Report"
 
-#: templates/analytics.html:173 templates/analytics_banca.html:260
+#: templates/analytics.html:231 templates/analytics_banca.html:260
 msgid "Analisi Uscite"
 msgstr "Output Analysis"
 
-#: templates/analytics.html:179 templates/analytics_banca.html:271
+#: templates/analytics.html:242 templates/analytics_banca.html:271
 msgid "Nessuna spesa registrata."
 msgstr "No expenses recorded."
 
-#: templates/analytics.html:185 templates/analytics_banca.html:279
+#: templates/analytics.html:250 templates/analytics_banca.html:279
 msgid "Analisi Entrate"
 msgstr "Revenue Analysis"
 
-#: templates/analytics.html:191 templates/analytics_banca.html:290
+#: templates/analytics.html:261 templates/analytics_banca.html:290
 msgid "Nessuna entrata registrata."
 msgstr "No entries recorded."
 
-#: templates/analytics.html:201
-msgid "Aggiungi Nuovo Investimento"
-msgstr "Add New Investment"
+#: templates/analytics.html:281 templates/analytics.html:302
+#: templates/analytics_banca.html:310 templates/analytics_banca.html:327
+#: templates/analytics_contanti.html:228 templates/analytics_contanti.html:245
+#: templates/analytics_pensione.html:250 templates/analytics_pensione.html:362
+msgid "Dettaglio Categoria:"
+msgstr "Category Details:"
 
-#: templates/analytics.html:204
-msgid "Nome (es. Buono Postale)"
-msgstr "Name (e.g. Postal Order)"
+#: templates/analytics.html:282 templates/analytics_banca.html:311
+#: templates/analytics_contanti.html:229 templates/analytics_pensione.html:264
+#: templates/analytics_pensione.html:365
+msgid "Caricamento in corso..."
+msgstr "Loading..."
 
-#: templates/analytics.html:207
-msgid "Capitale Investito"
-msgstr "Invested Capital €"
+#: templates/analytics.html:283 templates/analytics_banca.html:312
+msgid "Transazioni Fiat"
+msgstr "Fiat Transactions"
 
-#: templates/analytics.html:210
-msgid "Valore Iniziale"
-msgstr "Initial Value €"
+#: templates/analytics.html:284
+msgid "⚡ Transazioni Lightning Network"
+msgstr "Lightning Transactions (⚡️)"
 
-#: templates/analytics.html:213
-msgid "Salva"
-msgstr "Save"
+#: templates/analytics.html:285
+msgid "🔗 Transazioni Bitcoin On-Chain"
+msgstr "On-chain Bitcoin transactions🔗"
 
-#: templates/analytics.html:222
-msgid "Performance Investimenti"
-msgstr "Investment Performance"
-
-#: templates/analytics.html:228 templates/analytics.html:323
-msgid "Asset"
-msgstr "Asset"
-
-#: templates/analytics.html:229
-msgid "Costo Storico (Carico)"
-msgstr "Historical Cost (Load)"
-
-#: templates/analytics.html:230
-msgid "Valore Attuale"
-msgstr "Current Value"
-
-#: templates/analytics.html:231 templates/index.html:120 templates/index.html:144
-msgid "Rendimento"
-msgstr "Performance"
-
-#: templates/analytics.html:233
-msgid "Registra Valore Mese"
-msgstr "Record Monthly Value"
-
-#: templates/analytics.html:249
-msgid "Modifica il nome e clicca sul dischetto o premi Invio"
-msgstr "Edit the name and click the disk icon or press Enter"
-
-#: templates/analytics.html:252
-msgid "Conferma cambio nome"
-msgstr "Confirm name change"
-
-#: templates/analytics.html:252
-msgid "Salva nome"
-msgstr "Save name"
-
-#: templates/analytics.html:272
-msgid "Nuovo importo"
-msgstr "New amount €"
-
-#: templates/analytics.html:275
-msgid "Salva rilevazione mese"
-msgstr "Save month detection"
-
-#: templates/analytics.html:275
-msgid "Salva valore"
-msgstr "Save value"
-
-#: templates/analytics.html:304
-msgid "Andamento Patrimoniale Euro"
-msgstr "Euro Asset Performance"
-
-#: templates/analytics.html:304
-msgid "Saldo Storico Patrimoniale (Controvalore"
-msgstr "Historical Asset Balance (Amount €)"
-
-#: templates/analytics.html:315
-msgid "Storico Rilevazioni Mese"
-msgstr "Historical Surveys Month"
-
-#: templates/analytics.html:322 templates/analytics.html:379
-#: templates/analytics_banca.html:313 templates/importa_anteprima.html:14
-#: templates/modifica_transazione_onchain.html:8 templates/transazioni.html:217
+#: templates/analytics.html:286 templates/analytics_banca.html:313
+#: templates/analytics_contanti.html:231 templates/analytics_investimenti.html:385
+#: templates/analytics_pensione.html:389 templates/importa_anteprima.html:14
+#: templates/modifica_transazione_onchain.html:8 templates/transazioni.html:233
 #: templates/transazioni_lightning.html:177 templates/transazioni_onchain.html:176
 msgid "Data"
 msgstr "Date"
 
-#: templates/analytics.html:324
-msgid "Valore"
-msgstr "Value"
-
-#: templates/analytics.html:344
-msgid "Sicuro di voler eliminare questa rilevazione?"
-msgstr "Are you sure you want to delete this detection?"
-
-#: templates/analytics.html:345
-msgid "Elimina errore"
-msgstr "Delete error"
-
-#: templates/analytics.html:345
-msgid "Elimina"
-msgstr "Delete"
-
-#: templates/analytics.html:355
-msgid "Nessuna rilevazione salvata finora."
-msgstr "No detections saved so far."
-
-#: templates/analytics.html:374 templates/analytics.html:393
-#: templates/analytics_banca.html:310 templates/analytics_banca.html:327
-msgid "Dettaglio Categoria:"
-msgstr "Category Details:"
-
-#: templates/analytics.html:375 templates/analytics_banca.html:311
-msgid "Caricamento in corso..."
-msgstr "Loading..."
-
-#: templates/analytics.html:376 templates/analytics_banca.html:312
-msgid "Transazioni Fiat"
-msgstr "Fiat Transactions"
-
-#: templates/analytics.html:377
-msgid "⚡ Transazioni Lightning Network"
-msgstr "Lightning Transactions (⚡️)"
-
-#: templates/analytics.html:378
-msgid "🔗 Transazioni Bitcoin On-Chain"
-msgstr "On-chain Bitcoin transactions🔗"
-
-#: templates/analytics.html:380 templates/analytics_banca.html:314
+#: templates/analytics.html:287 templates/analytics_banca.html:314
+#: templates/analytics_contanti.html:232 templates/analytics_pensione.html:389
 #: templates/importa_anteprima.html:15
-#: templates/modifica_transazione_onchain.html:14 templates/transazioni.html:218
+#: templates/modifica_transazione_onchain.html:14 templates/transazioni.html:234
 #: templates/transazioni_lightning.html:179 templates/transazioni_onchain.html:178
 msgid "Descrizione"
 msgstr "Description"
 
-#: templates/analytics.html:381 templates/analytics_banca.html:315
+#: templates/analytics.html:288 templates/analytics_banca.html:315
+#: templates/analytics_contanti.html:233 templates/analytics_pensione.html:389
 msgid "Importo"
 msgstr "Amount"
 
-#: templates/analytics.html:382 templates/transazioni_lightning.html:182
+#: templates/analytics.html:289 templates/transazioni_lightning.html:182
 msgid "Satoshi"
 msgstr "Satoshi"
 
-#: templates/analytics.html:383
+#: templates/analytics.html:290
 msgid "BTC"
 msgstr "BTC"
 
-#: templates/analytics.html:384 templates/analytics_banca.html:316
+#: templates/analytics.html:291 templates/analytics_banca.html:316
+#: templates/analytics_contanti.html:234
 msgid "Nessuna transazione trovata per questa categoria nel periodo selezionato."
 msgstr "No transactions found for this category in the selected period."
 
-#: templates/analytics.html:385 templates/analytics_banca.html:317
+#: templates/analytics.html:292 templates/analytics_banca.html:317
+#: templates/analytics_contanti.html:235
 msgid "Si è verificato un errore durante il caricamento dei dati."
 msgstr "An error occurred while loading data."
 
-#: templates/analytics.html:396 templates/analytics.html:405
+#: templates/analytics.html:309 templates/analytics.html:319
 #: templates/analytics_banca.html:334 templates/analytics_banca.html:344
+#: templates/analytics_contanti.html:252 templates/analytics_contanti.html:262
+#: templates/analytics_investimenti.html:462
+#: templates/analytics_investimenti.html:476 templates/analytics_pensione.html:257
+#: templates/analytics_pensione.html:271
 msgid "Chiudi"
 msgstr "Close"
 
-#: templates/analytics.html:458 templates/analytics_banca.html:393
+#: templates/analytics.html:372 templates/analytics_banca.html:393
+#: templates/analytics_contanti.html:310
 msgid "Totale Speso"
 msgstr "Total Spent"
 
@@ -625,9 +560,250 @@ msgstr "Total Spent"
 msgid "Patrimonio Attuale sul Conto Banca"
 msgstr "Current Balance in Bank Account"
 
-#: templates/analytics_banca.html:25
-msgid "Periodo filtratolezionato"
+#: templates/analytics_banca.html:25 templates/analytics_contanti.html:25
+msgid "Periodo filtrato selezionato"
 msgstr "Selected filtered period"
+
+#: templates/analytics_contanti.html:18
+msgid "Patrimonio Attuale in Contanti"
+msgstr "Current Cash Assets"
+
+#: templates/analytics_contanti.html:45
+msgid "Uscite Totali Contanti"
+msgstr "Total Cash Outflows"
+
+#: templates/analytics_contanti.html:197
+msgid "Analisi Spese in Contanti"
+msgstr "Cash Expenditure Analysis"
+
+#: templates/analytics_contanti.html:208
+msgid "Nessuna spesa in contanti registrata."
+msgstr "No cash expenditure recorded."
+
+#: templates/analytics_contanti.html:230
+msgid "Transazioni Contanti"
+msgstr "Cash Transactions"
+
+#: templates/analytics_investimenti.html:1
+msgid "Statistiche Investimenti"
+msgstr "Investment Statistics"
+
+#: templates/analytics_investimenti.html:19
+msgid "Patrimonio Totale Investimenti"
+msgstr "Total Investment Assets"
+
+#: templates/analytics_investimenti.html:25
+msgid "Totale versato da banca:"
+msgstr "Total paid by bank:"
+
+#: templates/analytics_investimenti.html:45
+msgid "Portafoglio Monitorato (Attivi)"
+msgstr "Monitored Portfolio (Active)"
+
+#: templates/analytics_investimenti.html:52
+msgid "Su"
+msgstr "On"
+
+#: templates/analytics_investimenti.html:65
+msgid "Rendimento Reale (vs Inflazione"
+msgstr "Real Yield (vs. Inflation"
+
+#: templates/analytics_investimenti.html:82
+msgid "Altri Investimenti / Accumulo Storico"
+msgstr "Other Investments / Historical Accumulation"
+
+#: templates/analytics_investimenti.html:88
+msgid "Quote PAC e storici da CSV non tracciati singolarmente"
+msgstr ""
+"PAC (Periodic Investment Plan) quotas and historical data from CSV files not "
+"tracked individually"
+
+#: templates/analytics_investimenti.html:100
+msgid "Aggiungi Nuovo Investimento"
+msgstr "Add New Investment"
+
+#: templates/analytics_investimenti.html:108
+msgid "Nome (es. Buono Postale / Fondo)"
+msgstr "Name (e.g. Postal Savings Bond / Fund)"
+
+#: templates/analytics_investimenti.html:118
+msgid "Capitale Investito"
+msgstr "Invested Capital €"
+
+#: templates/analytics_investimenti.html:128
+msgid "Valore Iniziale"
+msgstr "Initial Value €"
+
+#: templates/analytics_investimenti.html:134
+msgid "Salva"
+msgstr "Save"
+
+#: templates/analytics_investimenti.html:146
+msgid "Performance e Registrazione Mese per Asset"
+msgstr "Performance and Recording by Asset per Month"
+
+#: templates/analytics_investimenti.html:154
+#: templates/analytics_investimenti.html:289
+msgid "Nome Asset"
+msgstr "Asset Name"
+
+#: templates/analytics_investimenti.html:155
+msgid "Costo Storico"
+msgstr "Historical Cost"
+
+#: templates/analytics_investimenti.html:156
+msgid "Valore Attuale"
+msgstr "Current Value"
+
+#: templates/analytics_investimenti.html:157 templates/index.html:134
+#: templates/index.html:162
+msgid "Rendimento"
+msgstr "Performance"
+
+#: templates/analytics_investimenti.html:158
+msgid "Registra Valore Mese"
+msgstr "Record Monthly Value"
+
+#: templates/analytics_investimenti.html:159
+#: templates/analytics_investimenti.html:293
+msgid "Azioni"
+msgstr "Actions"
+
+#: templates/analytics_investimenti.html:187
+msgid "Conferma cambio nome"
+msgstr "Confirm name change"
+
+#: templates/analytics_investimenti.html:221
+msgid "Nuovo importo"
+msgstr "New amount €"
+
+#: templates/analytics_investimenti.html:228
+msgid "Salva rilevazione mese"
+msgstr "Save month detection"
+
+#: templates/analytics_investimenti.html:240
+msgid "Vedi andamento singolo"
+msgstr "See individual trend"
+
+#: templates/analytics_investimenti.html:249
+msgid ""
+"Vuoi chiudere e archiviare questo investimento? Non verrà più conteggiato nel "
+"patrimonio attivo."
+msgstr ""
+"Do you want to close and archive this investment? It will no longer be included "
+"in your active assets."
+
+#: templates/analytics_investimenti.html:254
+msgid "Chiudi e archivia investimento"
+msgstr "Close and archive investment"
+
+#: templates/analytics_investimenti.html:267
+msgid ""
+"Nessun investimento attivo. Aggiungine uno qui sopra per\n"
+"      iniziare!"
+msgstr ""
+"No active investments. Add one above to\n"
+"get started!"
+
+#: templates/analytics_investimenti.html:280
+msgid "Archivio Investimenti Chiusi (Storico)"
+msgstr "Archive of Closed Investments (Historical)"
+
+#: templates/analytics_investimenti.html:290
+msgid "Capitale Iniziale"
+msgstr "Initial Capital"
+
+#: templates/analytics_investimenti.html:291
+msgid "Valore Finale"
+msgstr "Final Value"
+
+#: templates/analytics_investimenti.html:292
+msgid "Risultato Finale"
+msgstr "Final Result"
+
+#: templates/analytics_investimenti.html:314
+msgid "Vedi grafico storico"
+msgstr "See historical chart"
+
+#: templates/analytics_investimenti.html:322
+msgid "Vuoi riaprire questo investimento e rimetterlo tra gli attivi?"
+msgstr "Do you want to reopen this investment and put it back among the assets?"
+
+#: templates/analytics_investimenti.html:327
+msgid "Riapri investimento"
+msgstr "Reopen investment"
+
+#: templates/analytics_investimenti.html:353
+msgid "Andamento Storico Portafoglio"
+msgstr "Historical Portfolio Performance"
+
+#: templates/analytics_investimenti.html:370
+msgid "Storico Rilevazioni Mese"
+msgstr "Historical Surveys Month"
+
+#: templates/analytics_investimenti.html:386
+msgid "Asset"
+msgstr "Asset"
+
+#: templates/analytics_investimenti.html:387
+msgid "Valore"
+msgstr "Value"
+
+#: templates/analytics_investimenti.html:412
+msgid "Sicuro di voler eliminare questa rilevazione?"
+msgstr "Are you sure you want to delete this detection?"
+
+#: templates/analytics_investimenti.html:418
+msgid "Elimina"
+msgstr "Delete"
+
+#: templates/analytics_investimenti.html:428
+msgid "Nessuna rilevazione salvata finora."
+msgstr "No detections saved so far."
+
+#: templates/analytics_pensione.html:1
+msgid "Statistiche Pensione"
+msgstr "Pension Statistics"
+
+#: templates/analytics_pensione.html:11
+msgid "Capitale Pensione Totale"
+msgstr "Total Pension Capital"
+
+#: templates/analytics_pensione.html:22
+msgid "Versamenti / Entrate"
+msgstr "Deposits / Receipts"
+
+#: templates/analytics_pensione.html:33
+msgid "Costi / Uscite"
+msgstr "Costs / Expenditures"
+
+#: templates/analytics_pensione.html:44
+msgid "Disponibile Riscattabile"
+msgstr "Available Redeemable"
+
+#: templates/analytics_pensione.html:197
+msgid "Analisi Uscite / Costi"
+msgstr "Expense / Cost Analysis"
+
+#: templates/analytics_pensione.html:208
+msgid "Nessun costo registrato nel periodo."
+msgstr "No costs recorded during the period."
+
+#: templates/analytics_pensione.html:216
+msgid "Analisi Versamenti / Entrate"
+msgstr "Analysis of Payments / Receipts"
+
+#: templates/analytics_pensione.html:227
+msgid "Nessun versamento registrato nel periodo."
+msgstr "No payments recorded during the period."
+
+#: templates/analytics_pensione.html:385
+msgid "Nessuna transazione trovata."
+msgstr "No transactions found."
+
+#: templates/analytics_pensione.html:399
+msgid "Errore nel caricamento dati."
+msgstr "Error loading data."
 
 #: templates/backup_confirm.html:1
 msgid "Backup Protetto - ₿eesy"
@@ -995,23 +1171,23 @@ msgstr "Import Preview - ₿eesy"
 msgid "Anteprima Importazione"
 msgstr "Import Preview"
 
-#: templates/importa_anteprima.html:16 templates/transazioni.html:222
+#: templates/importa_anteprima.html:16 templates/transazioni.html:238
 #, python-format
 msgid "Importo (%(simbolo)s)"
 msgstr "FT %(simbolo)s"
 
-#: templates/importa_anteprima.html:17 templates/transazioni.html:225
+#: templates/importa_anteprima.html:17 templates/transazioni.html:241
 msgid "Controvalore BTC"
 msgstr "BTC value"
 
 #: templates/importa_anteprima.html:18
-#: templates/modifica_transazione_onchain.html:17 templates/transazioni.html:219
+#: templates/modifica_transazione_onchain.html:17 templates/transazioni.html:235
 #: templates/transazioni_lightning.html:180 templates/transazioni_onchain.html:179
 msgid "Categoria"
 msgstr "Category"
 
 #: templates/importa_anteprima.html:19
-#: templates/modifica_transazione_onchain.html:25 templates/transazioni.html:220
+#: templates/modifica_transazione_onchain.html:25 templates/transazioni.html:236
 #: templates/transazioni_lightning.html:181 templates/transazioni_onchain.html:180
 msgid "Sottocategoria"
 msgstr "Subcategory"
@@ -1109,93 +1285,89 @@ msgstr "Language and visual theme management will be integrated here shortly."
 msgid "Salva Impostazioni"
 msgstr "Save Settings"
 
-#: templates/index.html:1 templates/index.html:3
+#: templates/index.html:2 templates/index.html:5
 msgid "Dashboard"
 msgstr "Dashboard"
 
-#: templates/index.html:5
+#: templates/index.html:7
 msgid "Qui puoi monitorare le tue entrate e uscite finanziarie."
 msgstr "Here you can track your financial income and expenses."
 
-#: templates/index.html:19
+#: templates/index.html:31
 msgid "Riepilogo Patrimonio Totale (Fiat + ₿itcoin)"
 msgstr "Total Assets Summary (Fiat + Bitcoin)"
 
-#: templates/index.html:31
+#: templates/index.html:47
 msgid "Liquidità Spendibile:"
 msgstr "Spendable Liquidity:"
 
-#: templates/index.html:48
+#: templates/index.html:64
 msgid "Risparmi & Futuro:"
 msgstr "Savings & Future:"
 
-#: templates/index.html:53
+#: templates/index.html:70
 msgid "Titoli:"
 msgstr "Titles:"
 
-#: templates/index.html:54 templates/index.html:174
+#: templates/index.html:74 templates/index.html:206
 msgid "Pensione:"
 msgstr "Pension:"
 
-#: templates/index.html:60
+#: templates/index.html:82
 #, python-format
 msgid "Net Worth Totale (%(simbolo)s):"
 msgstr "otal Net Worth (%(simbolo)s):"
 
-#: templates/index.html:77
+#: templates/index.html:99
 msgid "Ripartizione del tuo Capitale"
 msgstr "Breakdown of your Capital"
 
-#: templates/index.html:95
+#: templates/index.html:108
 msgid "I controvalori in BTC/SATS sono calcolati"
 msgstr "The equivalent values ​​in BTC/SATS are calculated"
 
-#: templates/index.html:95
-msgid ""
-"in base\n"
-"            al prezzo attuale di mercato."
-msgstr ""
-"based on\n"
-"the current market price."
+#: templates/index.html:108
+msgid "in base al prezzo attuale di mercato."
+msgstr "based on the current market price."
 
-#: templates/index.html:109
+#: templates/index.html:123
 msgid "TRACKER ₿itcoin on-chain🔗"
 msgstr "TRACKER ₿itcoin on-chain🔗"
 
-#: templates/index.html:115 templates/index.html:139 templates/index.html:179
+#: templates/index.html:129 templates/index.html:157 templates/index.html:212
 msgid "Analisi"
 msgstr "Output Analysis"
 
-#: templates/index.html:125 templates/index.html:148
+#: templates/index.html:140 templates/index.html:168
 msgid "Saldo:"
 msgstr "Balance:"
 
-#: templates/index.html:133
+#: templates/index.html:151
 msgid "TRACKER Lightning Network⚡️"
 msgstr "TRACKER Lightning Network⚡️"
 
-#: templates/index.html:158
+#: templates/index.html:181
 #, python-format
 msgid "TRACKER %(simbolo)s"
 msgstr "TRACKER %(simbolo)s"
 
-#: templates/index.html:163
+#: templates/index.html:188
 msgid "Banca:"
 msgstr "Bank:"
 
-#: templates/index.html:168
+#: templates/index.html:194
 msgid "Contanti:"
 msgstr "Cash:"
 
-#: templates/index.html:171
+#: templates/index.html:200
 msgid "Investimenti:"
 msgstr "Investment Performance:"
 
-#: templates/index.html:183
+#: templates/index.html:219
 msgid "Saldo"
 msgstr "Balance"
 
-#: templates/index.html:193
+#: templates/index.html:226
 msgid "Importa CSV Banca"
 msgstr "Import CSV Bank"
 
@@ -1310,22 +1482,22 @@ msgid "Conto:"
 msgstr "Account:"
 
 #: templates/modifica_transazione.html:106 templates/nuova_transazione.html:110
-#: templates/transazioni.html:53 templates/transazioni.html:285
+#: templates/transazioni.html:53 templates/transazioni.html:301
 msgid "Banca"
 msgstr "Bank"
 
 #: templates/modifica_transazione.html:107 templates/nuova_transazione.html:111
-#: templates/transazioni.html:65 templates/transazioni.html:286
+#: templates/transazioni.html:69 templates/transazioni.html:302
 msgid "Contanti"
 msgstr "Cash"
 
 #: templates/modifica_transazione.html:108 templates/nuova_transazione.html:112
-#: templates/transazioni.html:76 templates/transazioni.html:287
+#: templates/transazioni.html:86 templates/transazioni.html:303
 msgid "Investimenti"
 msgstr "Investments"
 
 #: templates/modifica_transazione.html:109 templates/nuova_transazione.html:113
-#: templates/transazioni.html:85 templates/transazioni.html:288
+#: templates/transazioni.html:100 templates/transazioni.html:304
 msgid "Pensione"
 msgstr "Pension"
 
@@ -1693,63 +1865,63 @@ msgstr "Transactions %(simbolo)s"
 msgid "Nuova Transazione"
 msgstr "New Transaction"
 
-#: templates/transazioni.html:104
+#: templates/transazioni.html:120
 msgid "Saldo Totale"
 msgstr "Total Balance"
 
-#: templates/transazioni.html:128 templates/transazioni_lightning.html:89
+#: templates/transazioni.html:144 templates/transazioni_lightning.html:89
 #: templates/transazioni_onchain.html:88
 msgid "Esporta CSV"
 msgstr "Export CSV"
 
-#: templates/transazioni.html:143 templates/transazioni_lightning.html:103
+#: templates/transazioni.html:159 templates/transazioni_lightning.html:103
 #: templates/transazioni_onchain.html:102
 msgid "Esporta per mese"
 msgstr "Export CSV by month"
 
-#: templates/transazioni.html:167 templates/transazioni_lightning.html:127
+#: templates/transazioni.html:183 templates/transazioni_lightning.html:127
 #: templates/transazioni_onchain.html:126
 msgid "Azioni Rapide"
 msgstr "Quick Actions"
 
-#: templates/transazioni.html:183 templates/transazioni_lightning.html:143
+#: templates/transazioni.html:199 templates/transazioni_lightning.html:143
 #: templates/transazioni_onchain.html:142
 msgid "Modifica"
 msgstr "Edit"
 
-#: templates/transazioni.html:190
+#: templates/transazioni.html:206
 msgid "Sei sicuro di voler eliminare le transazioni selezionate?"
 msgstr "Are you sure you want to delete the selected transactions?"
 
-#: templates/transazioni.html:200 templates/transazioni_lightning.html:160
+#: templates/transazioni.html:216 templates/transazioni_lightning.html:160
 #: templates/transazioni_onchain.html:159
 msgid "Elimina Selezionate"
 msgstr "Delete Selected"
 
-#: templates/transazioni.html:213 templates/transazioni_lightning.html:173
+#: templates/transazioni.html:229 templates/transazioni_lightning.html:173
 #: templates/transazioni_onchain.html:172
 msgid "Seleziona tutti"
 msgstr "Select all"
 
-#: templates/transazioni.html:216 templates/transazioni_lightning.html:176
+#: templates/transazioni.html:232 templates/transazioni_lightning.html:176
 #: templates/transazioni_onchain.html:175
 msgid "ID"
 msgstr "ID"
 
-#: templates/transazioni.html:227
+#: templates/transazioni.html:243
 #, python-format
 msgid "Valore BTC (%(simbolo)s)"
 msgstr "FT %(simbolo)s"
 
-#: templates/transazioni.html:230
+#: templates/transazioni.html:246
 msgid "Conto"
 msgstr "Account"
 
-#: templates/transazioni.html:231
+#: templates/transazioni.html:247
 msgid "Note"
 msgstr "Notes"
 
-#: templates/transazioni.html:240
+#: templates/transazioni.html:256
 msgid "Transazione automatica bloccata dal sistema"
 msgstr "Automatic transaction blocked by the system"
 
@@ -2003,3 +2175,24 @@ msgstr "Fee"
 
 #~ msgid "Aggiungi una nuova transazione On-chain"
 #~ msgstr "Add a new On-chain transaction"
+
+#~ msgid "Performance Investimenti"
+#~ msgstr "Investment Performance"
+
+#~ msgid "Modifica il nome e clicca sul dischetto o premi Invio"
+#~ msgstr "Edit the name and click the disk icon or press Enter"
+
+#~ msgid "Salva nome"
+#~ msgstr "Save name"
+
+#~ msgid "Salva valore"
+#~ msgstr "Save value"
+
+#~ msgid "Andamento Patrimoniale Euro"
+#~ msgstr "Euro Asset Performance"
+
+#~ msgid "Saldo Storico Patrimoniale (Controvalore"
+#~ msgstr "Historical Asset Balance (Amount €)"
+
+#~ msgid "Elimina errore"
+#~ msgstr "Delete error"

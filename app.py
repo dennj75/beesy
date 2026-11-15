@@ -21,7 +21,7 @@ from db.db_utils import (
     elimina_transazione_da_db_onchain, modifica_transazione_db_onchain,
     ripristino_database_completo, get_transazioni_con_saldo_onchain,
     get_spese_per_categoria_filtrate, get_entrate_per_sottocategoria, get_bilancio_periodo,
-    pulisci_mese, registra_transazione_conto, get_transaction_drill_down
+    pulisci_mese, registra_transazione_conto
 
 )
 
@@ -1756,8 +1756,8 @@ def analytics(tipo):
 
     # Valuta utente e simbolo
     user_currency = getattr(current_user, 'default_currency', 'EUR') or 'EUR'
-    info_valuta = VALUTE_SUPPORTATE.get(user_currency, {'simbolo': '$'})
-    simbolo_valuta = info_valuta.get('simbolo', '$') if isinstance(
+    info_valuta = VALUTE_SUPPORTATE.get(user_currency, {'simbolo': '€'})
+    simbolo_valuta = info_valuta.get('simbolo', '€') if isinstance(
         info_valuta, dict) else info_valuta
 
     # Tasso di cambio dinamico se la valuta è diversa da EUR
@@ -1769,20 +1769,16 @@ def analytics(tipo):
     anno_selezionato = request.args.get('anno')
 
     if mese_selezionato:
-        mese_selezionato = mese_selezionato.strip()
-        if not mese_selezionato:
-            mese_selezionato = None
-        else:
+        mese_selezionato = mese_selezionato.strip() or None
+        if mese_selezionato:
             anno_selezionato = None
 
     if anno_selezionato:
-        anno_selezionato = anno_selezionato.strip()
-        if not anno_selezionato:
-            anno_selezionato = None
-        else:
+        anno_selezionato = anno_selezionato.strip() or None
+        if anno_selezionato:
             mese_selezionato = None
 
-    # 3. Recupero dati entrate e spese
+    # 3. Recupero dati entrate e spese per i grafici a barre/torta
     labels_spese, valori_spese = get_spese_per_categoria_filtrate(
         current_user.id, tipo, mese=mese_selezionato, anno=anno_selezionato)
 
@@ -1792,228 +1788,15 @@ def analytics(tipo):
     tot_entrate, tot_spese = get_bilancio_periodo(
         current_user.id, tipo, mese=mese_selezionato, anno=anno_selezionato)
 
-    # Convertiamo i valori base se e solo se get_bilancio_periodo restituisce EUR base
+    # Conversione valuta solo per EURO
     if tipo == 'EURO':
-        # Se le funzioni di DB restituiscono i valori base in EUR, la conversione avviene qui 1 sola volta
         tot_entrate = float(tot_entrate or 0) * tasso_fiat
         tot_spese = float(tot_spese or 0) * tasso_fiat
         valori_spese = [float(v or 0) * tasso_fiat for v in valori_spese]
         valori_entrate = [float(v or 0) * tasso_fiat for v in valori_entrate]
 
-    delta = tot_entrate - tot_spese
-    saving_rate = (delta / tot_entrate * 100) if tot_entrate > 0 else 0.0
-
-    date_btc = []
-    saldi_btc = []
-    saldi_eur_btc = []
-    tx_storiche = []
-
-    rendimento = 0.0
-    percentuale = 0.0
-    valore_attuale_eur = 0.0
-    saldo_asset = 0.0
-    costo_storico_eur = 0.0
-
-    # 4. Sezione Crypto (ONCHAIN / LIGHTNING)
-    if tipo in ['ONCHAIN', 'LIGHTNING']:
-        conn = get_db_connection()
-        cursor = conn.cursor()
-
-        cursor.execute(
-            "SELECT prezzo_eur FROM prezzi_btc ORDER BY data DESC LIMIT 1")
-        prezzo_record = cursor.fetchone()
-        prezzo_attuale_btc_eur = float(prezzo_record[0]) if (
-            prezzo_record and prezzo_record[0] is not None) else 0.0
-        prezzo_attuale_btc = prezzo_attuale_btc_eur * tasso_fiat
-
-        cursor.execute(
-            "SELECT data, prezzo_eur FROM prezzi_btc ORDER BY data ASC")
-        prezzi_rows = cursor.fetchall()
-        prezzi_storici = {row['data']: (
-            float(row['prezzo_eur']) * tasso_fiat) for row in prezzi_rows}
-
-        filtro_btc = ""
-        params_btc = [current_user.id]
-        if mese_selezionato:
-            filtro_btc = "AND SUBSTR(data, 1, 7) = ?"
-            params_btc.append(mese_selezionato)
-        elif anno_selezionato:
-            filtro_btc = "AND SUBSTR(data, 1, 4) = ?"
-            params_btc.append(anno_selezionato)
-
-        if tipo == 'ONCHAIN':
-            from db.db_utils import get_transazioni_con_saldo_onchain
-            dati_oc, saldo_asset = get_transazioni_con_saldo_onchain(
-                current_user.id)
-
-            cursor.execute(
-                "SELECT SUM(controvalore_eur) FROM transazioni_onchain WHERE user_id = ?", (current_user.id,))
-            res = cursor.fetchone()
-            costo_storico_eur = float(res[0] if (
-                res and res[0]) else 0) * tasso_fiat
-            valore_attuale_eur = sum(
-                float(t.get('importo_btc', 0) or 0) * prezzo_attuale_btc for t in dati_oc)
-
-            cursor.execute(f'''
-                SELECT SUBSTR(data, 1, 10) as giorno,
-                       SUM(
-                           CASE
-                               WHEN LOWER(TRIM(categoria)) = 'entrate' THEN ABS(importo_btc) - ABS(COALESCE(fee, 0))
-                               ELSE -ABS(importo_btc) - ABS(COALESCE(fee, 0))
-                           END
-                       ) as flusso
-                FROM transazioni_onchain
-                WHERE user_id = ? {filtro_btc}
-                GROUP BY giorno ORDER BY giorno ASC
-            ''', tuple(params_btc))
-            tx_storiche = cursor.fetchall()
-
-        elif tipo == 'LIGHTNING':
-            from db.db_utils import get_transazioni_con_saldo_lightning
-            dati_ln, saldo_asset, resto = get_transazioni_con_saldo_lightning(
-                current_user.id)
-
-            cursor.execute(
-                "SELECT SUM(controvalore_eur) FROM transazioni_lightning WHERE user_id = ?", (current_user.id,))
-            res = cursor.fetchone()
-            costo_storico_eur = float(res[0] if (
-                res and res[0]) else 0) * tasso_fiat
-            valore_attuale_eur = (float(saldo_asset) /
-                                  100000000.0) * prezzo_attuale_btc
-
-            cursor.execute(f'''
-                SELECT SUBSTR(data, 1, 10) as giorno,
-                       SUM(
-                           CASE
-                               WHEN LOWER(TRIM(categoria)) = 'entrate' THEN ABS(satoshi) * 0.00000001
-                               ELSE -ABS(satoshi) * 0.00000001
-                           END
-                       ) as flusso
-                FROM transazioni_lightning
-                WHERE user_id = ? {filtro_btc}
-                GROUP BY giorno ORDER BY giorno ASC
-            ''', tuple(params_btc))
-            tx_storiche = cursor.fetchall()
-
-        saldo_temporale_btc = 0.0
-        for tx in tx_storiche:
-            giorno = tx['giorno']
-            flusso = float(tx['flusso'] or 0)
-            saldo_temporale_btc += flusso
-
-            prezzo_quel_giorno = prezzi_storici.get(giorno, prezzo_attuale_btc)
-            controvalore_fiat_storico = saldo_temporale_btc * prezzo_quel_giorno
-
-            date_btc.append(str(giorno))
-            saldi_btc.append(round(saldo_temporale_btc, 8))
-            saldi_eur_btc.append(round(controvalore_fiat_storico, 2))
-
-        rendimento = valore_attuale_eur - costo_storico_eur
-        if costo_storico_eur > 0:
-            percentuale = (rendimento / costo_storico_eur) * 100.0
-
-        conn.close()
-
-    investimenti_fiat = []
-    cronologia_fiat = []
-    date_fiat = []
-    valori_fiat = []
-
-    # 5. Sezione EURO
-    if tipo == 'EURO':
-        conn = get_db_connection()
-        cursor = conn.cursor()
-
-        # 🛠️ MAPPA SICURA DEI VECCHI ID SUI NUOVI ID DELL'UTENTE 1
-        try:
-            cursor.execute(
-                "UPDATE assets_history SET asset_id = 77 WHERE asset_id IN (73, 61)")
-            cursor.execute(
-                "UPDATE assets_history SET asset_id = 78 WHERE asset_id IN (74, 62)")
-            cursor.execute(
-                "UPDATE assets_history SET asset_id = 79 WHERE asset_id = 75")
-            cursor.execute(
-                "UPDATE assets_history SET asset_id = 80 WHERE asset_id = 76")
-            conn.commit()
-        except Exception as e:
-            print("Fix ID automatico:", e)
-
-        # 1. Recupero dati per la tabella della cronologia (ordinata dal più recente)
-        try:
-            cursor.execute('''
-                SELECT h.*, w.nome_asset
-                FROM assets_history h
-                JOIN assets_watch w ON h.asset_id = w.id
-                WHERE w.user_id = ?
-                ORDER BY h.data_rilevazione DESC
-            ''', (current_user.id,))
-            cronologia_fiat = cursor.fetchall()
-            print(
-                f"DEBUG CRONOLOGIA FIAT TROVATA: {len(cronologia_fiat)} record")
-        except Exception as e:
-            print(f"Errore recupero cronologia fiat: {e}")
-            cronologia_fiat = []
-
-        # 2. Recupero dati per il grafico (selezionando esplicitamente il giorno)
-        try:
-            cursor.execute('''
-                SELECT SUBSTR(h.data_rilevazione, 1, 10) as giorno, h.valore_rilevato, h.asset_id
-                FROM assets_history h
-                JOIN assets_watch w ON h.asset_id = w.id
-                WHERE w.user_id = ?
-                ORDER BY h.data_rilevazione ASC
-            ''', (current_user.id,))
-            tutti_i_dati = cursor.fetchall()
-        except Exception as e:
-            print(f"Errore dati grafico: {e}")
-            tutti_i_dati = []
-
-        giorni_dict = {}
-        for row in tutti_i_dati:
-            giorno = row['giorno']
-            if mese_selezionato and not giorno.startswith(mese_selezionato):
-                continue
-            if anno_selezionato and not giorno.startswith(str(anno_selezionato)):
-                continue
-
-            if giorno not in giorni_dict:
-                giorni_dict[giorno] = {}
-            giorni_dict[giorno][row['asset_id']] = float(
-                row['valore_rilevato'] or 0)
-
-        dati_grafico_fiat = []
-        for giorno in sorted(giorni_dict.keys()):
-            totale_giorno = sum(giorni_dict[giorno].values())
-            dati_grafico_fiat.append(
-                {'giorno': giorno, 'totale': totale_giorno})
-
-        date_fiat = [str(r['giorno']) for r in dati_grafico_fiat]
-        valori_fiat = [float(r['totale'] or 0) *
-                       tasso_fiat for r in dati_grafico_fiat]
-
-        cursor.execute(
-            "SELECT * FROM assets_watch WHERE user_id = ?", (current_user.id,))
-        investimenti_fiat = cursor.fetchall()
-
-        costo_storico_eur = sum(float(
-            asset['capitale_investito'] or 0) for asset in investimenti_fiat) * tasso_fiat
-        valore_attuale_eur = sum(
-            float(asset['valore_attuale'] or 0) for asset in investimenti_fiat) * tasso_fiat
-
-        rendimento = valore_attuale_eur - costo_storico_eur
-        percentuale = (rendimento / costo_storico_eur *
-                       100.0) if costo_storico_eur > 0 else 0.0
-
-        conn.close()
-
-    titoli = {
-        'EURO': _('Statistiche %(simbolo)s', simbolo=simbolo_valuta),
-        'LIGHTNING': _('Statistiche Lightning (⚡)'),
-        'ONCHAIN': _('Statistiche On-chain (₿)')
-    }
-
-    # 6. Override per On-chain e Lightning
-    if tipo == 'ONCHAIN':
+    # 4. Calcoli specifici per ONCHAIN (inclusione fee nelle spese)
+    elif tipo == 'ONCHAIN':
         conn = get_db_connection()
         cursor = conn.cursor()
 
@@ -2046,77 +1829,42 @@ def analytics(tipo):
             FROM transazioni_onchain
             WHERE user_id = ? {filtro_tempo}
         """, tuple(parametri))
-        tot_fee = float(cursor.fetchone()[0])
+        tot_spese += float(cursor.fetchone()[0])
 
-        tot_spese += tot_fee
         conn.close()
 
-        delta = tot_entrate - tot_spese
-        saving_rate = (delta / tot_entrate * 100.0) if tot_entrate > 0 else 0.0
-
+    # 5. Calcoli specifici per LIGHTNING (somma diretta in Satoshi interi)
     elif tipo == 'LIGHTNING':
-        conn = get_db_connection()
-        cursor = conn.cursor()
-
         from db.db_utils import get_transazioni_con_saldo_lightning
-        dati_ln, saldo_asset, resto = get_transazioni_con_saldo_lightning(
-            current_user.id)
-
-        # Calcolo costo storico in fiat per la tabella performance
-        cursor.execute(
-            "SELECT SUM(controvalore_eur) FROM transazioni_lightning WHERE user_id = ?", (current_user.id,))
-        res = cursor.fetchone()
-        costo_storico_eur = float(res[0] if (
-            res and res[0]) else 0) * tasso_fiat
-        valore_attuale_eur = (float(saldo_asset) /
-                              100000000.0) * prezzo_attuale_btc
-
-        # Query SQL per il grafico storico temporale di Lightning (convertito in BTC con * 0.00000001)
-        cursor.execute(f'''
-                SELECT SUBSTR(data, 1, 10) as giorno,
-                       SUM(
-                           CASE
-                               WHEN LOWER(TRIM(categoria)) = 'entrate' THEN ABS(satoshi) * 0.00000001
-                               ELSE -ABS(satoshi) * 0.00000001
-                           END
-                       ) as flusso
-                FROM transazioni_lightning
-                WHERE user_id = ? {filtro_btc}
-                GROUP BY giorno ORDER BY giorno ASC
-            ''', tuple(params_btc))
-        tx_storiche = cursor.fetchall()
-
-        conn.close()
+        dati_ln = get_transazioni_con_saldo_lightning(current_user.id)[0]
 
         tot_entrate = 0.0
         tot_spese = 0.0
 
-        m_sel = mese_selezionato.strip() if mese_selezionato else None
-        a_sel = str(anno_selezionato).strip() if anno_selezionato else None
-        if m_sel == "":
-            m_sel = None
-        if a_sel == "":
-            a_sel = None
-
         for tx in dati_ln:
             data_tx = str(tx.get('data', ''))
-
-            if m_sel and not data_tx.startswith(m_sel):
+            if mese_selezionato and not data_tx.startswith(mese_selezionato):
                 continue
-            if a_sel and not data_tx.startswith(a_sel):
+            if anno_selezionato and not data_tx.startswith(str(anno_selezionato)):
                 continue
 
             cat = str(tx.get('categoria', '')).lower().strip()
             sats = float(tx.get('satoshi', 0) or 0)
 
-            # Accumuliamo direttamente i Satoshi interi per i box KPI in alto
             if cat == 'entrate':
                 tot_entrate += abs(sats)
             else:
                 tot_spese += abs(sats)
 
-        delta = tot_entrate - tot_spese
-        saving_rate = (delta / tot_entrate * 100.0) if tot_entrate > 0 else 0.0
+    # 6. Bilancio finale e Savings Rate
+    delta = tot_entrate - tot_spese
+    saving_rate = (delta / tot_entrate * 100.0) if tot_entrate > 0 else 0.0
+
+    titoli = {
+        'EURO': _('Statistiche %(simbolo)s', simbolo=simbolo_valuta),
+        'LIGHTNING': _('Statistiche Lightning (⚡)'),
+        'ONCHAIN': _('Statistiche On-chain (₿)')
+    }
 
     return render_template('analytics.html',
                            labels_spese=labels_spese,
@@ -2131,17 +1879,6 @@ def analytics(tipo):
                            tot_spese=tot_spese,
                            delta=delta,
                            savings_rate=saving_rate,
-                           rendimento=rendimento,
-                           percentuale=percentuale,
-                           valore_attuale_eur=valore_attuale_eur,
-                           costo_storico_eur=costo_storico_eur,
-                           investimenti_fiat=investimenti_fiat,
-                           cronologia_fiat=cronologia_fiat,
-                           date_fiat=date_fiat,
-                           valori_fiat=valori_fiat,
-                           date_btc=date_btc,
-                           saldi_btc=saldi_btc,
-                           saldi_eur_btc=saldi_eur_btc,
                            simbolo_valuta=simbolo_valuta
                            )
 
@@ -2247,6 +1984,261 @@ def analytics_banca():
                            saldo_totale_banca=saldo_totale_banca)
 
 
+@app.route('/analytics/contanti')
+@login_required
+def analytics_contanti():
+    from flask_babel import gettext as _
+    from db.db_utils import (
+        get_spese_per_categoria_filtrate,
+        get_bilancio_periodo
+    )
+
+    user_currency = getattr(current_user, 'default_currency', 'EUR') or 'EUR'
+    info_valuta = VALUTE_SUPPORTATE.get(user_currency, {'simbolo': '€'})
+    simbolo_valuta = info_valuta.get('simbolo', '€') if isinstance(
+        info_valuta, dict) else info_valuta
+
+    tasso_fiat = float(get_exchange_rate('EUR', user_currency)
+                       or 1.0) if user_currency != 'EUR' else 1.0
+
+    # Filtri Mese / Anno
+    mese_selezionato = request.args.get('mese')
+    anno_selezionato = request.args.get('anno')
+
+    if mese_selezionato:
+        mese_selezionato = mese_selezionato.strip()
+        if not mese_selezionato:
+            mese_selezionato = None
+        else:
+            anno_selezionato = None
+
+    if anno_selezionato:
+        anno_selezionato = anno_selezionato.strip()
+        if not anno_selezionato:
+            anno_selezionato = None
+        else:
+            mese_selezionato = None
+
+    # Recupero dati filtrati sul conto 'CONTANTI'
+    labels_spese, valori_spese = get_spese_per_categoria_filtrate(
+        current_user.id, 'EURO', mese=mese_selezionato, anno=anno_selezionato, conto='CONTANTI'
+    )
+
+    tot_entrate, tot_spese = get_bilancio_periodo(
+        current_user.id, 'EURO', mese=mese_selezionato, anno=anno_selezionato, conto='CONTANTI'
+    )
+
+    # Conversione valuta utente
+    tot_spese = float(tot_spese or 0) * tasso_fiat
+    valori_spese = [float(v or 0) * tasso_fiat for v in valori_spese]
+
+    # Calcoliamo il saldo totale attuale dei CONTANTI (somma di tutti i movimenti storici del conto CONTANTI)
+    import sqlite3
+    conn = sqlite3.connect(DB_PATH)
+    cursor = conn.cursor()
+    cursor.execute("""
+        SELECT COALESCE(SUM(importo), 0.0) 
+        FROM transazioni 
+        WHERE user_id = ? AND conto = 'CONTANTI'
+    """, (current_user.id,))
+    row_saldo = cursor.fetchone()
+    saldo_totale_contanti = float(
+        row_saldo[0]) if row_saldo and row_saldo[0] is not None else 0.0
+    conn.close()
+
+    return render_template('analytics_contanti.html',
+                           labels_spese=labels_spese,
+                           valori_spese=valori_spese,
+                           labels_entrate=[],
+                           valori_entrate=[],
+                           tipo='CONTANTI',
+                           titolo_pagina=_("Statistiche Contante"),
+                           mese_selezionato=mese_selezionato,
+                           anno_selezionato=anno_selezionato,
+                           tot_spese=tot_spese,
+                           saldo_totale_contanti=saldo_totale_contanti,
+                           simbolo_valuta=simbolo_valuta)
+
+
+@app.route('/analytics/investimenti')
+@login_required
+def analytics_investimenti():
+    from flask_babel import gettext as _
+    import json
+
+    user_currency = getattr(current_user, 'default_currency', 'EUR') or 'EUR'
+    info_valuta = VALUTE_SUPPORTATE.get(user_currency, {'simbolo': '€'})
+    simbolo_valuta = info_valuta.get('simbolo', '€') if isinstance(
+        info_valuta, dict) else info_valuta
+    tasso_fiat = float(get_exchange_rate('EUR', user_currency)
+                       or 1.0) if user_currency != 'EUR' else 1.0
+
+    conn = get_db_connection()
+    cursor = conn.cursor()
+
+    # 1. Recupero tutti gli asset (attivi e chiusi)
+    cursor.execute("""
+        SELECT id, nome_asset, tipo_asset, capitale_investito, valore_attuale, COALESCE(stato, 'ATTIVO') as stato, data_aggiornamento
+        FROM assets_watch
+        WHERE user_id = ?
+    """, (current_user.id,))
+    rows_assets = cursor.fetchall()
+
+    lista_assets_attivi = []
+    lista_assets_chiusi = []
+    totale_capitale = 0.0
+    totale_valore_attuale = 0.0
+
+    for r in rows_assets:
+        capitale = float(r['capitale_investito'] or 0.0) * tasso_fiat
+        valore = float(r['valore_attuale'] or 0.0) * tasso_fiat
+        rendimento = valore - capitale
+        perc_rendimento = (rendimento / capitale *
+                           100) if capitale > 0 else 0.0
+        stato = (r['stato'] or 'ATTIVO').upper()
+
+        asset_obj = {
+            'id': r['id'],
+            'nome': r['nome_asset'],
+            'tipo': r['tipo_asset'],
+            'capitale': capitale,
+            'valore': valore,
+            'rendimento': rendimento,
+            'perc_rendimento': perc_rendimento,
+            'stato': stato,
+            'data': r['data_aggiornamento']
+        }
+
+        if stato == 'ATTIVO':
+            totale_capitale += capitale
+            totale_valore_attuale += valore
+            lista_assets_attivi.append(asset_obj)
+        else:
+            lista_assets_chiusi.append(asset_obj)
+
+    rendimento_totale_portafoglio = totale_valore_attuale - totale_capitale
+    perc_rendimento_totale = (rendimento_totale_portafoglio /
+                              totale_capitale * 100) if totale_capitale > 0 else 0.0
+
+    # 2. Recupero cronologia rilevazioni
+    try:
+        cursor.execute('''
+            SELECT h.*, w.nome_asset
+            FROM assets_history h
+            JOIN assets_watch w ON h.asset_id = w.id
+            WHERE w.user_id = ?
+            ORDER BY h.data_rilevazione DESC
+        ''', (current_user.id,))
+        cronologia_fiat = cursor.fetchall()
+    except Exception:
+        cronologia_fiat = []
+
+    # 3. Dati storici sia per il grafico globale sia per i singoli asset
+    try:
+        cursor.execute('''
+            SELECT SUBSTR(h.data_rilevazione, 1, 10) as giorno, h.valore_rilevato, h.asset_id, w.nome_asset, COALESCE(w.stato, 'ATTIVO') as stato
+            FROM assets_history h
+            JOIN assets_watch w ON h.asset_id = w.id
+            WHERE w.user_id = ?
+            ORDER BY h.data_rilevazione ASC
+        ''', (current_user.id,))
+        tutti_i_dati = cursor.fetchall()
+    except Exception:
+        tutti_i_dati = []
+
+    giorni_dict = {}
+    storico_singoli = {}
+
+    for row in tutti_i_dati:
+        giorno = row['giorno']
+        a_id = str(row['asset_id'])
+        val_convertito = float(row['valore_rilevato'] or 0) * tasso_fiat
+
+        # Popoliamo lo storico del singolo asset (vale sia per attivi che per chiusi!)
+        if a_id not in storico_singoli:
+            storico_singoli[a_id] = {
+                'nome': row['nome_asset'],
+                'date': [],
+                'valori': []
+            }
+        storico_singoli[a_id]['date'].append(giorno)
+        storico_singoli[a_id]['valori'].append(round(val_convertito, 2))
+
+        # Nel grafico globale del portafoglio attuale sommiamo solo gli ATTIVI
+        if (row['stato'] or 'ATTIVO').upper() == 'ATTIVO':
+            if giorno not in giorni_dict:
+                giorni_dict[giorno] = {}
+            giorni_dict[giorno][row['asset_id']] = float(
+                row['valore_rilevato'] or 0)
+
+    dati_grafico_fiat = []
+    for giorno in sorted(giorni_dict.keys()):
+        totale_giorno = sum(giorni_dict[giorno].values())
+        dati_grafico_fiat.append({'giorno': giorno, 'totale': totale_giorno})
+
+    date_fiat = [str(r['giorno']) for r in dati_grafico_fiat]
+    valori_fiat = [float(r['totale'] or 0) *
+                   tasso_fiat for r in dati_grafico_fiat]
+
+    conn.close()
+
+    inflazione_stimata_annua = 2.0
+    rendimento_reale_percentuale = perc_rendimento_totale - inflazione_stimata_annua
+    # Recupero totale investimenti dal saldo bancario (CSV)
+    risultato_saldo = get_transazioni_con_saldo(current_user.id)
+    s_inv_eur = risultato_saldo[3]
+    totale_banca_investimenti = abs(float(s_inv_eur or 0.0)) * tasso_fiat
+
+    # Quota non tracciata singolarmente (vecchi investimenti / PAC accumulo)
+    altri_investimenti_accumulo = max(
+        0.0, totale_banca_investimenti - totale_capitale)
+
+    # Patrimonio complessivo reale (Valore attuale monitorati + Accumulo non tracciato)
+    patrimonio_totale_reale = totale_valore_attuale + altri_investimenti_accumulo
+
+    return render_template('analytics_investimenti.html',
+                           titolo_pagina=_(
+                               "Statistiche & Gestione Investimenti"),
+                           lista_assets=lista_assets_attivi,
+                           lista_assets_chiusi=lista_assets_chiusi,
+                           totale_capitale=totale_capitale,
+                           totale_valore_attuale=totale_valore_attuale,
+                           rendimento_totale_portafoglio=rendimento_totale_portafoglio,
+                           perc_rendimento_totale=perc_rendimento_totale,
+                           rendimento_reale_percentuale=rendimento_reale_percentuale,
+                           inflazione_stimata_annua=inflazione_stimata_annua,
+                           cronologia_fiat=cronologia_fiat,
+                           date_fiat=date_fiat,
+                           valori_fiat=valori_fiat,
+                           storico_singoli_json=json.dumps(storico_singoli),
+                           simbolo_valuta=simbolo_valuta,
+                           totale_banca_investimenti=totale_banca_investimenti,
+                           altri_investimenti_accumulo=altri_investimenti_accumulo,
+                           patrimonio_totale_reale=patrimonio_totale_reale
+                           )
+
+
+@app.route('/toggle_stato_asset/<int:asset_id>', methods=['POST'])
+@login_required
+def toggle_stato_asset(asset_id):
+    conn = get_db_connection()
+    cursor = conn.cursor()
+
+    cursor.execute("SELECT stato FROM assets_watch WHERE id = ? AND user_id = ?",
+                   (asset_id, current_user.id))
+    row = cursor.fetchone()
+
+    if row:
+        stato_attuale = (row['stato'] or 'ATTIVO').upper()
+        nuovo_stato = 'CHIUSO' if stato_attuale == 'ATTIVO' else 'ATTIVO'
+        cursor.execute("UPDATE assets_watch SET stato = ? WHERE id = ? AND user_id = ?",
+                       (nuovo_stato, asset_id, current_user.id))
+        conn.commit()
+
+    conn.close()
+    return redirect(url_for('analytics_investimenti'))
+
+
 @app.route('/add_asset', methods=['POST'])
 @login_required
 def add_asset():
@@ -2264,7 +2256,7 @@ def add_asset():
         conn.commit()
         conn.close()
 
-    return redirect(url_for('analytics', tipo='EURO'))
+    return redirect(url_for('analytics_investimenti'))  # <-- Aggiornato qui!
 
 
 @app.route('/update_asset_value', methods=['POST'])
@@ -2277,15 +2269,12 @@ def update_asset_value():
         conn = get_db_connection()
         cursor = conn.cursor()
 
-        # 1. Aggiorniamo il valore attuale nella tabella principale per l'asset specifico
         cursor.execute('''
             UPDATE assets_watch
             SET valore_attuale = ?, data_aggiornamento = CURRENT_TIMESTAMP
             WHERE id = ? AND user_id = ?
         ''', (float(nuovo_valore), int(asset_id), current_user.id))
 
-        # 2. Inseriamo UN SOLO record nello storico per QUESTO specifico asset
-        # Usiamo CURRENT_TIMESTAMP di SQLite così la data della riga sarà il momento esatto del click
         cursor.execute('''
             INSERT INTO assets_history (asset_id, valore_rilevato, data_rilevazione)
             VALUES (?, ?, CURRENT_TIMESTAMP)
@@ -2294,14 +2283,12 @@ def update_asset_value():
         conn.commit()
         conn.close()
 
-    return redirect(url_for('analytics', tipo='EURO'))
+    return redirect(url_for('analytics_investimenti'))  # <-- Aggiornato qui!
 
 
 @app.route('/modifica_asset/<int:asset_id>', methods=['POST'])
 @login_required
 def modifica_asset(asset_id):
-    from db.db_utils import get_db_connection
-
     nuovo_nome = request.form.get('nuovo_nome')
 
     if nuovo_nome:
@@ -2309,56 +2296,138 @@ def modifica_asset(asset_id):
             conn = get_db_connection()
             cursor = conn.cursor()
 
-            # Forziamo gli ID a intero per evitare brutte sorprese con SQLite
             int_asset_id = int(asset_id)
             int_user_id = int(current_user.id)
 
-            print(
-                f"DEBUG: Tentativo di modifica asset {int_asset_id} per utente {int_user_id} con nome: '{nuovo_nome.strip()}'")
-
-            # Eseguiamo l'aggiornamento
             cursor.execute('''
                 UPDATE assets_watch
                 SET nome_asset = ?
                 WHERE id = ? AND user_id = ?
             ''', (nuovo_nome.strip(), int_asset_id, int_user_id))
 
-            # Verifichiamo quante righe sono state effettivamente modificate
-            righe_modificate = cursor.rowcount
-            print(f"DEBUG: Righe modificate nel DB: {righe_modificate}")
-
             conn.commit()
             conn.close()
 
-            return redirect(url_for('analytics', tipo='EURO'))
+            # <-- Aggiornato qui!
+            return redirect(url_for('analytics_investimenti'))
 
         except Exception as e:
             print(f"Errore durante la modifica dell'asset: {e}")
             return "Si è verificato un errore", 500
 
-    return redirect(url_for('analytics', tipo='EURO'))
+    return redirect(url_for('analytics_investimenti'))  # <-- Aggiornato qui!
 
 
 @app.route('/elimina_cronologia/<int:history_id>/<tipo>', methods=['POST'])
 @login_required
 def elimina_cronologia(history_id, tipo):
-    from db.db_utils import get_db_connection
     try:
         conn = get_db_connection()
         cursor = conn.cursor()
-
-        # Eliminiamo la riga specifica dalla cronologia
         cursor.execute(
             'DELETE FROM assets_history WHERE id = ?', (history_id,))
-
         conn.commit()
         conn.close()
-        print(f"❌ Riga cronologia {history_id} eliminata correttamente!")
-
     except Exception as e:
         print(f"Errore durante l'eliminazione della cronologia: {e}")
 
-    return redirect(url_for('analytics', tipo=tipo))
+    # <-- Aggiornato qui (o gestito in base al tipo)
+    return redirect(url_for('analytics_investimenti'))
+
+
+@app.route('/analytics/pensione')
+@login_required
+def analytics_pensione():
+    from flask_babel import gettext as _
+    from db.db_utils import get_db_connection
+
+    user_currency = getattr(current_user, 'default_currency', 'EUR') or 'EUR'
+    info_valuta = VALUTE_SUPPORTATE.get(user_currency, {'simbolo': '€'})
+    simbolo_valuta = info_valuta.get('simbolo', '€') if isinstance(
+        info_valuta, dict) else info_valuta
+
+    tasso_fiat = float(get_exchange_rate('EUR', user_currency)
+                       or 1.0) if user_currency != 'EUR' else 1.0
+
+    mese_selezionato = request.args.get('mese')
+    anno_selezionato = request.args.get('anno')
+
+    if mese_selezionato:
+        mese_selezionato = mese_selezionato.strip() or None
+        if mese_selezionato:
+            anno_selezionato = None
+
+    if anno_selezionato:
+        anno_selezionato = anno_selezionato.strip() or None
+        if anno_selezionato:
+            mese_selezionato = None
+
+    # Recupero dati filtrati sul conto PENSIONE
+    conn = get_db_connection()
+    cursor = conn.cursor()
+
+    filtro_tempo = ""
+    parametri_base = [current_user.id]
+    if mese_selezionato:
+        filtro_tempo = "AND SUBSTR(data, 1, 7) = ?"
+        parametri_base.append(mese_selezionato)
+    elif anno_selezionato:
+        filtro_tempo = "AND SUBSTR(data, 1, 4) = ?"
+        parametri_base.append(anno_selezionato)
+
+    # 1. Entrate (versamenti sul conto PENSIONE)
+    cursor.execute(f"""
+        SELECT COALESCE(sottocategoria, 'Versamenti'), SUM(ABS(COALESCE(importo_valuta_base, importo))) as totale
+        FROM transazioni
+        WHERE user_id = ? AND conto = 'PENSIONE' AND importo > 0 {filtro_tempo}
+        GROUP BY sottocategoria
+        ORDER BY totale DESC
+    """, tuple(parametri_base))
+    righe_entrate = cursor.fetchall()
+    labels_entrate = [r[0] if r[0] else 'Versamenti' for r in righe_entrate]
+    valori_entrate = [round(float(r[1] or 0) * tasso_fiat, 2)
+                      for r in righe_entrate]
+    tot_entrate = sum(valori_entrate)
+
+    # 2. Uscite / Costi sul conto PENSIONE
+    cursor.execute(f"""
+        SELECT COALESCE(categoria, 'Altro'), SUM(ABS(COALESCE(importo_valuta_base, importo))) as totale
+        FROM transazioni
+        WHERE user_id = ? AND conto = 'PENSIONE' AND importo < 0 {filtro_tempo}
+        GROUP BY categoria
+        ORDER BY totale DESC
+    """, tuple(parametri_base))
+    righe_spese = cursor.fetchall()
+    labels_spese = [r[0] if r[0] else 'Altro' for r in righe_spese]
+    valori_spese = [round(float(r[1] or 0) * tasso_fiat, 2)
+                    for r in righe_spese]
+    tot_spese = sum(valori_spese)
+
+    conn.close()
+
+    delta = tot_entrate - tot_spese
+
+    # 3. Capitale totale pensione storico (senza toccare la variabile _)
+    risultato_saldo = get_transazioni_con_saldo(current_user.id)
+    s_pen_eur = risultato_saldo[4]
+    capitale_pensione_totale = abs(float(s_pen_eur or 0.0)) * tasso_fiat
+    quota_prelevabile_30 = capitale_pensione_totale * 0.30
+
+    return render_template('analytics_pensione.html',
+                           labels_spese=labels_spese,
+                           valori_spese=valori_spese,
+                           labels_entrate=labels_entrate,
+                           valori_entrate=valori_entrate,
+                           tot_entrate=tot_entrate,
+                           tot_spese=tot_spese,
+                           delta=delta,
+                           capitale_pensione_totale=capitale_pensione_totale,
+                           quota_prelevabile_30=quota_prelevabile_30,
+                           mese_selezionato=mese_selezionato,
+                           anno_selezionato=anno_selezionato,
+                           simbolo_valuta=simbolo_valuta,
+                           titolo_pagina=_('Statistiche Fondo Pensione')
+                           )
 
 
 @app.route('/faq')
@@ -2657,6 +2726,8 @@ def api_drill_down():
     anno = request.args.get('anno')
     mese = request.args.get('mese')
     tipo_movimento = request.args.get('tipo_movimento')
+    # Raccogliamo il tipo corrente
+    tipo_pagina = request.args.get('tipo', 'EURO').upper()
 
     valuta_pref = getattr(current_user, 'default_currency', 'EUR') or 'EUR'
     simbolo_pref = currency_symbol(valuta_pref)
@@ -2672,7 +2743,6 @@ def api_drill_down():
 
     categoria = categoria.strip()
 
-    # Calcoliamo il tasso di cambio se la valuta è diversa da EUR
     tasso_cambio = 1.0
     if valuta_pref != 'EUR':
         tasso_cambio = get_exchange_rate('EUR', valuta_pref) or 1.0
@@ -2680,7 +2750,7 @@ def api_drill_down():
     conn = get_db_connection()
     cursor = conn.cursor()
 
-    # Condizione SQL per la categoria/sottocategoria
+    # Gestione categoria 'Altro' o specifica
     if categoria.lower() == 'altro':
         condizione_cat = "(categoria = 'Altro' OR (sottocategoria = 'Altro' AND sottocategoria IS NOT NULL AND sottocategoria != ''))"
         params_base = [current_user.id]
@@ -2688,100 +2758,86 @@ def api_drill_down():
         condizione_cat = "(categoria = ? OR (sottocategoria = ? AND sottocategoria IS NOT NULL AND sottocategoria != ''))"
         params_base = [current_user.id, categoria, categoria]
 
-    # --- FILTRO SEGNO (Entrate > 0 / Spese < 0) ---
-    if tipo_movimento == 'entrate':
-        filtro_segno_fiat = "AND importo > 0"
-        filtro_segno_ln = "AND satoshi > 0"
-        filtro_segno_btc = "AND importo_btc > 0"
-    elif tipo_movimento == 'spese':
-        filtro_segno_fiat = "AND importo < 0"
-        filtro_segno_ln = "AND satoshi < 0"
-        filtro_segno_btc = "AND importo_btc < 0"
-    else:
-        filtro_segno_fiat = ""
-        filtro_segno_ln = ""
-        filtro_segno_btc = ""
-
-    # --- 1. TRANSAZIONI FIAT (MULTIVALUTA CON CONVERSIONE) ---
-    where_fiat = ["user_id = ?", condizione_cat]
-    params_fiat = list(params_base)
-
+    # Filtro temporale comune
+    filtro_tempo = ""
+    params_tempo = []
     if mese:
-        where_fiat.append("SUBSTR(data, 1, 7) = ?")
-        params_fiat.append(mese)
+        filtro_tempo = "AND SUBSTR(data, 1, 7) = ?"
+        params_tempo.append(mese)
     elif anno:
-        where_fiat.append("SUBSTR(data, 1, 4) = ?")
-        params_fiat.append(anno)
+        filtro_tempo = "AND SUBSTR(data, 1, 4) = ?"
+        params_tempo.append(anno)
 
-    query_fiat = f"""
-        SELECT data, descrizione, importo, valuta
-        FROM transazioni
-        WHERE {" AND ".join(where_fiat)} {filtro_segno_fiat}
-        ORDER BY data DESC
-    """
-    cursor.execute(query_fiat, tuple(params_fiat))
-    euro_rows = cursor.fetchall()
-
-    # Convertiamo gli importi al volo in base alla valuta scelta dall'utente
     lista_euro_convertite = []
-    for r in euro_rows:
-        importo_originale = float(r['importo'])
-        valuta_origine = r['valuta'] if 'valuta' in r.keys(
-        ) and r['valuta'] else 'EUR'
+    ln_rows = []
+    btc_rows = []
 
-        # Se la transazione è in EUR e l'utente vuole un'altra valuta (es. USD)
-        if valuta_origine == 'EUR' and valuta_pref != 'EUR':
-            importo_convertito = importo_originale * tasso_cambio
-        elif valuta_origine != 'EUR' and valuta_pref == 'EUR':
-            # Se la transazione è in altra valuta e l'utente vuole EUR, applichiamo il tasso inverso
-            tasso_inv = get_exchange_rate(valuta_origine, 'EUR') or 1.0
-            importo_convertito = importo_originale * tasso_inv
-        else:
-            importo_convertito = importo_originale
+    # --- 1. SE SIAMO IN EURO ---
+    if tipo_pagina == 'EURO':
+        filtro_segno_fiat = "AND importo > 0" if tipo_movimento == 'entrate' else (
+            "AND importo < 0" if tipo_movimento == 'spese' else "")
+        where_fiat = ["user_id = ?", condizione_cat]
+        params_fiat = list(params_base) + params_tempo
 
-        lista_euro_convertite.append({
-            'data': str(r['data']),
-            'descrizione': r['descrizione'],
-            'importo': round(importo_convertito, 2)
-        })
+        query_fiat = f"""
+            SELECT data, descrizione, importo, valuta
+            FROM transazioni
+            WHERE {" AND ".join(where_fiat)} {filtro_segno_fiat}
+            ORDER BY data DESC
+        """
+        cursor.execute(query_fiat, tuple(params_fiat))
+        euro_rows = cursor.fetchall()
 
-    # --- 2. TRANSAZIONI LIGHTNING ---
-    where_ln = ["user_id = ?", condizione_cat]
-    params_ln = list(params_base)
-    if mese:
-        where_ln.append("SUBSTR(data, 1, 7) = ?")
-        params_ln.append(mese)
-    elif anno:
-        where_ln.append("SUBSTR(data, 1, 4) = ?")
-        params_ln.append(anno)
+        for r in euro_rows:
+            importo_originale = float(r['importo'])
+            valuta_origine = r['valuta'] if 'valuta' in r.keys(
+            ) and r['valuta'] else 'EUR'
 
-    query_ln = f"""
-        SELECT data, descrizione, satoshi
-        FROM transazioni_lightning
-        WHERE {" AND ".join(where_ln)} {filtro_segno_ln}
-        ORDER BY data DESC
-    """
-    cursor.execute(query_ln, tuple(params_ln))
-    ln_rows = cursor.fetchall()
+            if valuta_origine == 'EUR' and valuta_pref != 'EUR':
+                importo_convertito = importo_originale * tasso_cambio
+            elif valuta_origine != 'EUR' and valuta_pref == 'EUR':
+                tasso_inv = get_exchange_rate(valuta_origine, 'EUR') or 1.0
+                importo_convertito = importo_originale * tasso_inv
+            else:
+                importo_convertito = importo_originale
 
-    # --- 3. TRANSAZIONI BITCOIN ON-CHAIN ---
-    where_btc = ["user_id = ?", condizione_cat]
-    params_btc = list(params_base)
-    if mese:
-        where_btc.append("SUBSTR(data, 1, 7) = ?")
-        params_btc.append(mese)
-    elif anno:
-        where_btc.append("SUBSTR(data, 1, 4) = ?")
-        params_btc.append(anno)
+            lista_euro_convertite.append({
+                'data': str(r['data']),
+                'descrizione': r['descrizione'],
+                'importo': round(importo_convertito, 2)
+            })
 
-    query_btc = f"""
-        SELECT data, descrizione, importo_btc
-        FROM transazioni_onchain
-        WHERE {" AND ".join(where_btc)} {filtro_segno_btc}
-        ORDER BY data DESC
-    """
-    cursor.execute(query_btc, tuple(params_btc))
-    btc_rows = cursor.fetchall()
+    # --- 2. SE SIAMO IN LIGHTNING ---
+    elif tipo_pagina == 'LIGHTNING':
+        filtro_segno_ln = "AND satoshi > 0" if tipo_movimento == 'entrate' else (
+            "AND satoshi < 0" if tipo_movimento == 'spese' else "")
+        where_ln = ["user_id = ?", condizione_cat]
+        params_ln = list(params_base) + params_tempo
+
+        query_ln = f"""
+            SELECT data, descrizione, satoshi
+            FROM transazioni_lightning
+            WHERE {" AND ".join(where_ln)} {filtro_segno_ln}
+            ORDER BY data DESC
+        """
+        cursor.execute(query_ln, tuple(params_ln))
+        ln_rows = cursor.fetchall()
+
+    # --- 3. SE SIAMO IN ONCHAIN ---
+    elif tipo_pagina == 'ONCHAIN':
+        filtro_segno_btc = "AND importo_btc > 0" if tipo_movimento == 'entrate' else (
+            "AND importo_btc < 0" if tipo_movimento == 'spese' else "")
+        where_btc = ["user_id = ?", condizione_cat]
+        params_btc = list(params_base) + params_tempo
+
+        query_btc = f"""
+            SELECT data, descrizione, importo_btc
+            FROM transazioni_onchain
+            WHERE {" AND ".join(where_btc)} {filtro_segno_btc}
+            ORDER BY data DESC
+        """
+        cursor.execute(query_btc, tuple(params_btc))
+        btc_rows = cursor.fetchall()
 
     conn.close()
 

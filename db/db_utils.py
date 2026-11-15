@@ -182,10 +182,17 @@ def inizializza_db():
             tipo_asset TEXT DEFAULT 'FIAT',
             capitale_investito REAL,
             valore_attuale REAL,
+            stato TEXT DEFAULT 'ATTIVO',
             data_aggiornamento DATETIME DEFAULT CURRENT_TIMESTAMP,
             FOREIGN KEY(user_id) REFERENCES users(id)
         )
     ''')
+
+    try:
+        cursor.execute(
+            "ALTER TABLE assets_watch ADD COLUMN stato TEXT DEFAULT 'ATTIVO'")
+    except sqlite3.OperationalError:
+        pass
 
     # Tabella per storia asset
     cursor.execute('''        
@@ -1213,7 +1220,7 @@ def get_spese_per_categoria_filtrate(user_id, tipo_conto, mese=None, anno=None, 
         """
     else:
         # --- VISTA GENERALE / BILANCIO DI VITA ---
-        # Qui invece vogliamo il bilancio pulito, quindi escludiamo i giroconti interni 
+        # Qui invece vogliamo il bilancio pulito, quindi escludiamo i giroconti interni
         # per non falsificare le spese di vita quotidiana.
         query = f"""
             SELECT categoria, SUM({colonna_valore}) as totale 
@@ -1272,7 +1279,7 @@ def get_entrate_per_sottocategoria(user_id, tipo_conto, mese=None, anno=None, co
     parametri = [user_id]
 
     filtro_conto = ""
-    if tipo_conto not in ['LIGHTNING', 'ONCHAIN']:
+    if tipo_conto not in ['LIGHTNING', 'ONCHAIN'] and conto:
         filtro_conto = "AND conto = ?"
         parametri.append(conto)
 
@@ -1492,77 +1499,3 @@ def registra_transazione_conto(user_id, data, descrizione, categoria, sottocateg
     salva_su_db(user_id, data, descrizione, categoria, sottocategoria, importo,
                 controvalore_btc, valore_btc_eur, conto=conto, note=note,
                 valuta=valuta, importo_valuta_base=importo_valuta_base, tasso_cambio=tasso_cambio, bloccata=0)
-
-
-def get_transaction_drill_down(user_id, categoria, anno=None, mese=None):
-    conn = get_db_connection()
-    cursor = conn.cursor()
-
-    filtro_data = ""
-    parametri = [user_id, categoria]
-
-    # 1. Se mese è nel formato YYYY-MM (es. '2026-05')
-    if mese and '-' in str(mese):
-        filtro_data = " AND data LIKE ?"
-        parametri.append(f"{mese}%")
-
-    # 2. Se anno e mese sono separati (es. anno='2026', mese='5' o '05')
-    elif anno and mese:
-        mese_str = f"{int(mese):02d}"
-        filtro_data = " AND data LIKE ?"
-        parametri.append(f"{anno}-{mese_str}%")
-
-    # 3. Se c'è solo l'anno
-    elif anno:
-        filtro_data = " AND data LIKE ?"
-        parametri.append(f"{anno}%")
-
-    parametri_tupla = tuple(parametri)
-
-    risultati = {
-        'euro': [],
-        'onchain': [],
-        'lightning': []
-    }
-
-    try:
-        # 1. Tabella Euro
-        query_euro = f"""
-            SELECT data, descrizione, importo 
-            FROM transazioni 
-            WHERE user_id = ? AND categoria = ? AND importo < 0{filtro_data} 
-            ORDER BY data DESC
-        """
-        cursor.execute(query_euro, parametri_tupla)
-        risultati['euro'] = [
-            {'data': t[0], 'descrizione': t[1], 'importo': t[2]} for t in cursor.fetchall()
-        ]
-
-        # 2. Tabella Onchain
-        query_onchain = f"""
-            SELECT data, descrizione, importo_btc 
-            FROM transazioni_onchain 
-            WHERE user_id = ? AND categoria = ?{filtro_data} 
-            ORDER BY data DESC
-        """
-        cursor.execute(query_onchain, parametri_tupla)
-        risultati['onchain'] = [
-            {'data': t[0], 'descrizione': t[1], 'importo_btc': t[2]} for t in cursor.fetchall()]
-
-        # 3. Tabella Lightning
-        query_lightning = f"""
-            SELECT data, descrizione, satoshi 
-            FROM transazioni_lightning 
-            WHERE user_id = ? AND categoria = ?{filtro_data} 
-            ORDER BY data DESC
-        """
-        cursor.execute(query_lightning, parametri_tupla)
-        risultati['lightning'] = [
-            {'data': t[0], 'descrizione': t[1], 'satoshi': t[2]} for t in cursor.fetchall()]
-
-    except sqlite3.OperationalError as e:
-        print(f"❌ Errore durante il drill-down nel DB: {e}")
-    finally:
-        conn.close()
-
-    return risultati

@@ -62,32 +62,48 @@ block content %}
   </div>
 
   <div style="flex: 1 1 100px; min-width: 85px">
-    <span style="color: #888; font-size: 0.8em">💼 {{ _('Contanti') }}</span
-    ><br />
-    <strong
-      class="{% if contanti >= 0 %}importo-positivo{% else %}importo-negativo{% endif %}"
-      style="font-size: 0.9em"
-      >{{ "%.2f"|format(contanti) }} {{ current_user.default_currency |
-      currency_symbol }}</strong
+    <a
+      href="{{ url_for('analytics_contanti') }}"
+      class="text-decoration-none text-reset hover-primary"
     >
+      <span style="color: #888; font-size: 0.8em">💼 {{ _('Contanti') }}</span
+      ><br />
+      <strong
+        class="{% if contanti >= 0 %}importo-positivo{% else %}importo-negativo{% endif %}"
+        style="font-size: 0.9em"
+        >{{ "%.2f"|format(contanti) }} {{ current_user.default_currency |
+        currency_symbol }}</strong
+      >
+    </a>
   </div>
 
   <div style="flex: 1 1 100px; min-width: 85px">
-    <span style="color: #888; font-size: 0.8em">📈 {{ _('Investimenti') }}</span
-    ><br />
-    <strong style="color: #3498db; font-size: 0.9em"
-      >{{ "%.2f"|format(saldo_investimenti) }} {{ current_user.default_currency
-      | currency_symbol }}</strong
+    <a
+      href="{{ url_for('analytics_investimenti') }}"
+      class="text-decoration-none text-reset hover-primary"
     >
+      <span style="color: #888; font-size: 0.8em"
+        >📈 {{ _('Investimenti') }}</span
+      ><br />
+      <strong style="color: #3498db; font-size: 0.9em"
+        >{{ "%.2f"|format(saldo_investimenti) }} {{
+        current_user.default_currency | currency_symbol }}</strong
+      >
+    </a>
   </div>
 
   <div style="flex: 1 1 100px; min-width: 85px">
-    <span style="color: #888; font-size: 0.8em">👴 {{ _('Pensione') }}</span
-    ><br />
-    <strong style="color: #9b59b6; font-size: 0.9em"
-      >{{ "%.2f"|format(saldo_pensione) }} {{ current_user.default_currency |
-      currency_symbol }}</strong
+    <a
+      href="{{ url_for('analytics_pensione') }}"
+      class="text-decoration-none text-reset hover-primary"
     >
+      <span style="color: #888; font-size: 0.8em">👴 {{ _('Pensione') }}</span
+      ><br />
+      <strong style="color: #9b59b6; font-size: 0.9em"
+        >{{ "%.2f"|format(saldo_pensione) }} {{ current_user.default_currency |
+        currency_symbol }}</strong
+      >
+    </a>
   </div>
 
   <!-- Saldo Totale in evidenza -->

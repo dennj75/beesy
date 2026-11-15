@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-12 22:30+0100\n"
-"PO-Revision-Date: 2026-11-12 22:43+0100\n"
+"POT-Creation-Date: 2026-11-15 23:22+0100\n"
+"PO-Revision-Date: 2026-11-15 23:46+0100\n"
 "Last-Translator: \n"
 "Language-Team: zh <LL@li.org>\n"
 "Language: zh\n"
@@ -19,7 +19,7 @@ msgstr ""
 "Generated-By: Babel 2.18.0\n"
 "X-Generator: Poedit 3.10\n"
 
-#: app.py:110 templates/analytics.html:10 templates/analytics_banca.html:46
+#: app.py:110 templates/analytics.html:11 templates/analytics_banca.html:46
 msgid "Entrate"
 msgstr "收入"
 
@@ -355,271 +355,207 @@ msgstr "链上"
 msgid "Importo non valido"
 msgstr "无效金额"
 
-#: app.py:2010
+#: app.py:1864
 #, python-format
 msgid "Statistiche %(simbolo)s"
 msgstr "统计 %(simbolo)s"
 
-#: app.py:2011
+#: app.py:1865
 msgid "Statistiche Lightning (⚡)"
 msgstr "闪电统计数据（⚡）"
 
-#: app.py:2012
+#: app.py:1866
 msgid "Statistiche On-chain (₿)"
 msgstr "链上统计数据（₿）"
 
-#: app.py:2127 templates/analytics.html:2 templates/base.html:220
+#: app.py:1875 templates/analytics.html:1 templates/base.html:220
 #: templates/base.html:232 templates/base.html:247
 msgid "Statistiche"
 msgstr "统计数据"
 
-#: app.py:2226 templates/analytics_banca.html:1
+#: app.py:1963 templates/analytics_banca.html:1
 msgid "Statistiche Conto Banca"
 msgstr "银行账户统计数据"
 
-#: templates/analytics.html:24 templates/analytics_banca.html:57
+#: app.py:2055 templates/analytics_contanti.html:1
+msgid "Statistiche Contante"
+msgstr "现金统计"
+
+#: app.py:2201
+msgid "Statistiche & Gestione Investimenti"
+msgstr "统计与投资管理"
+
+#: app.py:2429
+msgid "Statistiche Fondo Pensione"
+msgstr "养老基金统计数据"
+
+#: templates/analytics.html:25 templates/analytics_banca.html:57
 msgid "Uscite"
 msgstr "出口"
 
-#: templates/analytics.html:38 templates/analytics_banca.html:68
+#: templates/analytics.html:39 templates/analytics_banca.html:68
 msgid "Delta (Bilancio)"
 msgstr "达美航空（预算）"
 
-#: templates/analytics.html:68 templates/analytics_banca.html:89
+#: templates/analytics.html:59 templates/analytics_banca.html:89
 msgid "📈 Savings Rate (Efficienza del Risparmio)"
 msgstr "📈 储蓄率（储蓄效率）"
 
-#: templates/analytics.html:87 templates/analytics_banca.html:107
+#: templates/analytics.html:77 templates/analytics_banca.html:107
 msgid "Livello Leggenda!"
 msgstr "传奇级别！"
 
-#: templates/analytics.html:89 templates/analytics_banca.html:108
+#: templates/analytics.html:78 templates/analytics_banca.html:108
 msgid "Ottimo lavoro!"
 msgstr "干得好！"
 
-#: templates/analytics.html:91 templates/analytics_banca.html:109
+#: templates/analytics.html:79 templates/analytics_banca.html:109
 msgid "Buono, ma ottimizzabile."
 msgstr "不错，但还可以优化。"
 
-#: templates/analytics.html:93 templates/analytics_banca.html:110
+#: templates/analytics.html:80 templates/analytics_banca.html:110
 msgid "Deficit mensile."
 msgstr "月度亏损。"
 
-#: templates/analytics.html:107 templates/analytics_banca.html:130
+#: templates/analytics.html:101 templates/analytics_banca.html:130
+#: templates/analytics_contanti.html:67 templates/analytics_pensione.html:67
 msgid "VISTA MENSILE"
 msgstr "月度概览"
 
-#: templates/analytics.html:112 templates/analytics_banca.html:146
+#: templates/analytics.html:117 templates/analytics_banca.html:146
+#: templates/analytics_contanti.html:83 templates/analytics_pensione.html:83
 msgid "VISTA ANNUALE"
 msgstr "年度回顾"
 
-#: templates/analytics.html:117 templates/analytics_banca.html:162
+#: templates/analytics.html:133 templates/analytics_banca.html:162
+#: templates/analytics_contanti.html:99 templates/analytics_pensione.html:99
 msgid "Totale Storico"
 msgstr "历史总计"
 
-#: templates/analytics.html:128 templates/analytics_banca.html:182
+#: templates/analytics.html:153 templates/analytics_banca.html:182
+#: templates/analytics_contanti.html:119 templates/analytics_pensione.html:119
 msgid "Mese specifico"
 msgstr "具体月份"
 
-#: templates/analytics.html:140 templates/analytics_banca.html:195
+#: templates/analytics.html:166 templates/analytics_banca.html:195
+#: templates/analytics_contanti.html:132 templates/analytics_pensione.html:132
 msgid "oppure"
 msgstr "或者"
 
-#: templates/analytics.html:143 templates/analytics_banca.html:199
+#: templates/analytics.html:170 templates/analytics_banca.html:199
+#: templates/analytics_contanti.html:136 templates/analytics_pensione.html:136
 msgid "Solo Anno"
 msgstr "仅一年"
 
-#: templates/analytics.html:159 templates/analytics_banca.html:223
+#: templates/analytics.html:194 templates/analytics_banca.html:223
+#: templates/analytics_contanti.html:160 templates/analytics_pensione.html:160
 msgid "Filtra"
 msgstr "筛选"
 
-#: templates/analytics.html:162 templates/analytics_banca.html:238
+#: templates/analytics.html:209 templates/analytics_banca.html:238
+#: templates/analytics_contanti.html:175 templates/analytics_pensione.html:175
 msgid "Reset"
 msgstr "重置"
 
-#: templates/analytics.html:165 templates/analytics_banca.html:251
+#: templates/analytics.html:222 templates/analytics_banca.html:251
+#: templates/analytics_contanti.html:188 templates/analytics_pensione.html:188
 msgid "Esporta Report"
 msgstr "出口报告"
 
-#: templates/analytics.html:173 templates/analytics_banca.html:260
+#: templates/analytics.html:231 templates/analytics_banca.html:260
 msgid "Analisi Uscite"
 msgstr "输出分析"
 
-#: templates/analytics.html:179 templates/analytics_banca.html:271
+#: templates/analytics.html:242 templates/analytics_banca.html:271
 msgid "Nessuna spesa registrata."
 msgstr "未记录任何费用。"
 
-#: templates/analytics.html:185 templates/analytics_banca.html:279
+#: templates/analytics.html:250 templates/analytics_banca.html:279
 msgid "Analisi Entrate"
 msgstr "收入分析"
 
-#: templates/analytics.html:191 templates/analytics_banca.html:290
+#: templates/analytics.html:261 templates/analytics_banca.html:290
 msgid "Nessuna entrata registrata."
 msgstr "未记录任何条目。"
 
-#: templates/analytics.html:201
-msgid "Aggiungi Nuovo Investimento"
-msgstr "新增投资"
+#: templates/analytics.html:281 templates/analytics.html:302
+#: templates/analytics_banca.html:310 templates/analytics_banca.html:327
+#: templates/analytics_contanti.html:228 templates/analytics_contanti.html:245
+#: templates/analytics_pensione.html:250 templates/analytics_pensione.html:362
+msgid "Dettaglio Categoria:"
+msgstr "类别详情："
 
-#: templates/analytics.html:204
-msgid "Nome (es. Buono Postale)"
-msgstr "名称（例如：邮政汇票）"
+#: templates/analytics.html:282 templates/analytics_banca.html:311
+#: templates/analytics_contanti.html:229 templates/analytics_pensione.html:264
+#: templates/analytics_pensione.html:365
+msgid "Caricamento in corso..."
+msgstr "加载中..."
 
-#: templates/analytics.html:207
-msgid "Capitale Investito"
-msgstr "投资资本"
+#: templates/analytics.html:283 templates/analytics_banca.html:312
+msgid "Transazioni Fiat"
+msgstr "法定货币交易"
 
-#: templates/analytics.html:210
-msgid "Valore Iniziale"
-msgstr "初始值"
+#: templates/analytics.html:284
+msgid "⚡ Transazioni Lightning Network"
+msgstr "⚡闪电网络交易"
 
-#: templates/analytics.html:213
-msgid "Salva"
-msgstr "节省"
+#: templates/analytics.html:285
+msgid "🔗 Transazioni Bitcoin On-Chain"
+msgstr "🔗 链上比特币交易"
 
-#: templates/analytics.html:222
-msgid "Performance Investimenti"
-msgstr "投资业绩"
-
-#: templates/analytics.html:228 templates/analytics.html:323
-msgid "Asset"
-msgstr "资产"
-
-#: templates/analytics.html:229
-msgid "Costo Storico (Carico)"
-msgstr "历史成本（负载）"
-
-#: templates/analytics.html:230
-msgid "Valore Attuale"
-msgstr "当前值"
-
-#: templates/analytics.html:231 templates/index.html:120 templates/index.html:144
-msgid "Rendimento"
-msgstr "表现"
-
-#: templates/analytics.html:233
-msgid "Registra Valore Mese"
-msgstr "创纪录的月度价值"
-
-#: templates/analytics.html:249
-msgid "Modifica il nome e clicca sul dischetto o premi Invio"
-msgstr "更改名称，然后单击磁盘或按 Enter 键"
-
-#: templates/analytics.html:252
-msgid "Conferma cambio nome"
-msgstr "确认姓名变更"
-
-#: templates/analytics.html:252
-msgid "Salva nome"
-msgstr "保存名称"
-
-#: templates/analytics.html:272
-msgid "Nuovo importo"
-msgstr "新金额"
-
-#: templates/analytics.html:275
-msgid "Salva rilevazione mese"
-msgstr "节省月份检测"
-
-#: templates/analytics.html:275
-msgid "Salva valore"
-msgstr "节省价值"
-
-#: templates/analytics.html:304
-msgid "Andamento Patrimoniale Euro"
-msgstr "欧元资产表现"
-
-#: templates/analytics.html:304
-msgid "Saldo Storico Patrimoniale (Controvalore"
-msgstr "历史平衡（反比）"
-
-#: templates/analytics.html:315
-msgid "Storico Rilevazioni Mese"
-msgstr "历史调查月"
-
-#: templates/analytics.html:322 templates/analytics.html:379
-#: templates/analytics_banca.html:313 templates/importa_anteprima.html:14
-#: templates/modifica_transazione_onchain.html:8 templates/transazioni.html:217
+#: templates/analytics.html:286 templates/analytics_banca.html:313
+#: templates/analytics_contanti.html:231
+#: templates/analytics_investimenti.html:385
+#: templates/analytics_pensione.html:389 templates/importa_anteprima.html:14
+#: templates/modifica_transazione_onchain.html:8 templates/transazioni.html:233
 #: templates/transazioni_lightning.html:177
 #: templates/transazioni_onchain.html:176
 msgid "Data"
 msgstr "日期"
 
-#: templates/analytics.html:324
-msgid "Valore"
-msgstr "价值"
-
-#: templates/analytics.html:344
-msgid "Sicuro di voler eliminare questa rilevazione?"
-msgstr "您确定要删除此检测结果吗？"
-
-#: templates/analytics.html:345
-msgid "Elimina errore"
-msgstr "删除错误"
-
-#: templates/analytics.html:345
-msgid "Elimina"
-msgstr "删除"
-
-#: templates/analytics.html:355
-msgid "Nessuna rilevazione salvata finora."
-msgstr "目前尚未保存任何检测结果。"
-
-#: templates/analytics.html:374 templates/analytics.html:393
-#: templates/analytics_banca.html:310 templates/analytics_banca.html:327
-msgid "Dettaglio Categoria:"
-msgstr "类别详情："
-
-#: templates/analytics.html:375 templates/analytics_banca.html:311
-msgid "Caricamento in corso..."
-msgstr "加载中..."
-
-#: templates/analytics.html:376 templates/analytics_banca.html:312
-msgid "Transazioni Fiat"
-msgstr "法定货币交易"
-
-#: templates/analytics.html:377
-msgid "⚡ Transazioni Lightning Network"
-msgstr "⚡闪电网络交易"
-
-#: templates/analytics.html:378
-msgid "🔗 Transazioni Bitcoin On-Chain"
-msgstr "🔗 链上比特币交易"
-
-#: templates/analytics.html:380 templates/analytics_banca.html:314
+#: templates/analytics.html:287 templates/analytics_banca.html:314
+#: templates/analytics_contanti.html:232 templates/analytics_pensione.html:389
 #: templates/importa_anteprima.html:15
-#: templates/modifica_transazione_onchain.html:14 templates/transazioni.html:218
+#: templates/modifica_transazione_onchain.html:14 templates/transazioni.html:234
 #: templates/transazioni_lightning.html:179
 #: templates/transazioni_onchain.html:178
 msgid "Descrizione"
 msgstr "描述"
 
-#: templates/analytics.html:381 templates/analytics_banca.html:315
+#: templates/analytics.html:288 templates/analytics_banca.html:315
+#: templates/analytics_contanti.html:233 templates/analytics_pensione.html:389
 msgid "Importo"
 msgstr "数量"
 
-#: templates/analytics.html:382 templates/transazioni_lightning.html:182
+#: templates/analytics.html:289 templates/transazioni_lightning.html:182
 msgid "Satoshi"
 msgstr "聪"
 
-#: templates/analytics.html:383
+#: templates/analytics.html:290
 msgid "BTC"
 msgstr "比特币"
 
-#: templates/analytics.html:384 templates/analytics_banca.html:316
+#: templates/analytics.html:291 templates/analytics_banca.html:316
+#: templates/analytics_contanti.html:234
 msgid "Nessuna transazione trovata per questa categoria nel periodo selezionato."
 msgstr "在所选期间内，未找到该类别的任何交易记录."
 
-#: templates/analytics.html:385 templates/analytics_banca.html:317
+#: templates/analytics.html:292 templates/analytics_banca.html:317
+#: templates/analytics_contanti.html:235
 msgid "Si è verificato un errore durante il caricamento dei dati."
 msgstr "加载数据时发生错误."
 
-#: templates/analytics.html:396 templates/analytics.html:405
+#: templates/analytics.html:309 templates/analytics.html:319
 #: templates/analytics_banca.html:334 templates/analytics_banca.html:344
+#: templates/analytics_contanti.html:252 templates/analytics_contanti.html:262
+#: templates/analytics_investimenti.html:462
+#: templates/analytics_investimenti.html:476
+#: templates/analytics_pensione.html:257 templates/analytics_pensione.html:271
 msgid "Chiudi"
 msgstr "关闭"
 
-#: templates/analytics.html:458 templates/analytics_banca.html:393
+#: templates/analytics.html:372 templates/analytics_banca.html:393
+#: templates/analytics_contanti.html:310
 msgid "Totale Speso"
 msgstr "总支出"
 
@@ -627,9 +563,244 @@ msgstr "总支出"
 msgid "Patrimonio Attuale sul Conto Banca"
 msgstr "银行账户当前净值"
 
-#: templates/analytics_banca.html:25
-msgid "Periodo filtratolezionato"
+#: templates/analytics_banca.html:25 templates/analytics_contanti.html:25
+msgid "Periodo filtrato selezionato"
 msgstr "选定的筛选期"
+
+#: templates/analytics_contanti.html:18
+msgid "Patrimonio Attuale in Contanti"
+msgstr "当前现金权益"
+
+#: templates/analytics_contanti.html:45
+msgid "Uscite Totali Contanti"
+msgstr "现金流出总额"
+
+#: templates/analytics_contanti.html:197
+msgid "Analisi Spese in Contanti"
+msgstr "现金支出分析"
+
+#: templates/analytics_contanti.html:208
+msgid "Nessuna spesa in contanti registrata."
+msgstr "未记录现金支出。"
+
+#: templates/analytics_contanti.html:230
+msgid "Transazioni Contanti"
+msgstr "现金交易"
+
+#: templates/analytics_investimenti.html:1
+msgid "Statistiche Investimenti"
+msgstr "投资统计"
+
+#: templates/analytics_investimenti.html:19
+msgid "Patrimonio Totale Investimenti"
+msgstr "总投资权益"
+
+#: templates/analytics_investimenti.html:25
+msgid "Totale versato da banca:"
+msgstr "银行支付总额："
+
+#: templates/analytics_investimenti.html:45
+msgid "Portafoglio Monitorato (Attivi)"
+msgstr "监控投资组合（主动型）"
+
+#: templates/analytics_investimenti.html:52
+msgid "Su"
+msgstr "在"
+
+#: templates/analytics_investimenti.html:65
+msgid "Rendimento Reale (vs Inflazione"
+msgstr "实际收益率（与通货膨胀率相比）"
+
+#: templates/analytics_investimenti.html:82
+msgid "Altri Investimenti / Accumulo Storico"
+msgstr "其他投资/历史积累"
+
+#: templates/analytics_investimenti.html:88
+msgid "Quote PAC e storici da CSV non tracciati singolarmente"
+msgstr "PAC 的引述和历史记录（来自 CSV 文件）未单独跟踪。"
+
+#: templates/analytics_investimenti.html:100
+msgid "Aggiungi Nuovo Investimento"
+msgstr "新增投资"
+
+#: templates/analytics_investimenti.html:108
+msgid "Nome (es. Buono Postale / Fondo)"
+msgstr "名称（例如：邮政汇票/基金）"
+
+#: templates/analytics_investimenti.html:118
+msgid "Capitale Investito"
+msgstr "投资资本"
+
+#: templates/analytics_investimenti.html:128
+msgid "Valore Iniziale"
+msgstr "初始值"
+
+#: templates/analytics_investimenti.html:134
+msgid "Salva"
+msgstr "节省"
+
+#: templates/analytics_investimenti.html:146
+msgid "Performance e Registrazione Mese per Asset"
+msgstr "按资产划分的业绩和记录月份"
+
+#: templates/analytics_investimenti.html:154
+#: templates/analytics_investimenti.html:289
+msgid "Nome Asset"
+msgstr "资产名称"
+
+#: templates/analytics_investimenti.html:155
+msgid "Costo Storico"
+msgstr "历史成本"
+
+#: templates/analytics_investimenti.html:156
+msgid "Valore Attuale"
+msgstr "当前值"
+
+#: templates/analytics_investimenti.html:157 templates/index.html:134
+#: templates/index.html:162
+msgid "Rendimento"
+msgstr "表现"
+
+#: templates/analytics_investimenti.html:158
+msgid "Registra Valore Mese"
+msgstr "创纪录的月度价值"
+
+#: templates/analytics_investimenti.html:159
+#: templates/analytics_investimenti.html:293
+msgid "Azioni"
+msgstr "行动"
+
+#: templates/analytics_investimenti.html:187
+msgid "Conferma cambio nome"
+msgstr "确认姓名变更"
+
+#: templates/analytics_investimenti.html:221
+msgid "Nuovo importo"
+msgstr "新金额"
+
+#: templates/analytics_investimenti.html:228
+msgid "Salva rilevazione mese"
+msgstr "节省月份检测"
+
+#: templates/analytics_investimenti.html:240
+msgid "Vedi andamento singolo"
+msgstr "查看单一趋势"
+
+#: templates/analytics_investimenti.html:249
+msgid ""
+"Vuoi chiudere e archiviare questo investimento? Non verrà più conteggiato nel "
+"patrimonio attivo."
+msgstr "您是否要关闭并注销这项投资？它将不再计入您的资产。"
+
+#: templates/analytics_investimenti.html:254
+msgid "Chiudi e archivia investimento"
+msgstr "关闭并存档投资"
+
+#: templates/analytics_investimenti.html:267
+msgid ""
+"Nessun investimento attivo. Aggiungine uno qui sopra per\n"
+"      iniziare!"
+msgstr "目前没有活跃投资项目。立即添加上方投资项目，开始投资吧！"
+
+#: templates/analytics_investimenti.html:280
+msgid "Archivio Investimenti Chiusi (Storico)"
+msgstr "已关闭的投资档案（历史数据）"
+
+#: templates/analytics_investimenti.html:290
+msgid "Capitale Iniziale"
+msgstr "初始资本"
+
+#: templates/analytics_investimenti.html:291
+msgid "Valore Finale"
+msgstr "最终价值"
+
+#: templates/analytics_investimenti.html:292
+msgid "Risultato Finale"
+msgstr "最终结果"
+
+#: templates/analytics_investimenti.html:314
+msgid "Vedi grafico storico"
+msgstr "参见历史图表"
+
+#: templates/analytics_investimenti.html:322
+msgid "Vuoi riaprire questo investimento e rimetterlo tra gli attivi?"
+msgstr "您是否想重新启用这项投资并将其重新投入资产？"
+
+#: templates/analytics_investimenti.html:327
+msgid "Riapri investimento"
+msgstr "重新开放投资"
+
+#: templates/analytics_investimenti.html:353
+msgid "Andamento Storico Portafoglio"
+msgstr "历史投资组合表现"
+
+#: templates/analytics_investimenti.html:370
+msgid "Storico Rilevazioni Mese"
+msgstr "历史调查月"
+
+#: templates/analytics_investimenti.html:386
+msgid "Asset"
+msgstr "资产"
+
+#: templates/analytics_investimenti.html:387
+msgid "Valore"
+msgstr "价值"
+
+#: templates/analytics_investimenti.html:412
+msgid "Sicuro di voler eliminare questa rilevazione?"
+msgstr "您确定要删除此检测结果吗？"
+
+#: templates/analytics_investimenti.html:418
+msgid "Elimina"
+msgstr "删除"
+
+#: templates/analytics_investimenti.html:428
+msgid "Nessuna rilevazione salvata finora."
+msgstr "目前尚未保存任何检测结果。"
+
+#: templates/analytics_pensione.html:1
+msgid "Statistiche Pensione"
+msgstr "养老金统计数据"
+
+#: templates/analytics_pensione.html:11
+msgid "Capitale Pensione Totale"
+msgstr "养老金总资本"
+
+#: templates/analytics_pensione.html:22
+msgid "Versamenti / Entrate"
+msgstr "付款/收入"
+
+#: templates/analytics_pensione.html:33
+msgid "Costi / Uscite"
+msgstr "成本/费用"
+
+#: templates/analytics_pensione.html:44
+msgid "Disponibile Riscattabile"
+msgstr "可兑换"
+
+#: templates/analytics_pensione.html:197
+msgid "Analisi Uscite / Costi"
+msgstr "费用/成本分析"
+
+#: templates/analytics_pensione.html:208
+msgid "Nessun costo registrato nel periodo."
+msgstr "本期间未发生任何费用。"
+
+#: templates/analytics_pensione.html:216
+msgid "Analisi Versamenti / Entrate"
+msgstr "支付/收入分析"
+
+#: templates/analytics_pensione.html:227
+msgid "Nessun versamento registrato nel periodo."
+msgstr "该期间未发生任何付款。"
+
+#: templates/analytics_pensione.html:385
+msgid "Nessuna transazione trovata."
+msgstr "未找到交易记录。"
+
+#: templates/analytics_pensione.html:399
+msgid "Errore nel caricamento dati."
+msgstr "数据加载出错。"
 
 #: templates/backup_confirm.html:1
 msgid "Backup Protetto - ₿eesy"
@@ -992,24 +1163,24 @@ msgstr "导入预览 - ₿eesy"
 msgid "Anteprima Importazione"
 msgstr "导入预览"
 
-#: templates/importa_anteprima.html:16 templates/transazioni.html:222
+#: templates/importa_anteprima.html:16 templates/transazioni.html:238
 #, python-format
 msgid "Importo (%(simbolo)s)"
 msgstr "金额 (%(simbolo)s)"
 
-#: templates/importa_anteprima.html:17 templates/transazioni.html:225
+#: templates/importa_anteprima.html:17 templates/transazioni.html:241
 msgid "Controvalore BTC"
 msgstr "比特币价值"
 
 #: templates/importa_anteprima.html:18
-#: templates/modifica_transazione_onchain.html:17 templates/transazioni.html:219
+#: templates/modifica_transazione_onchain.html:17 templates/transazioni.html:235
 #: templates/transazioni_lightning.html:180
 #: templates/transazioni_onchain.html:179
 msgid "Categoria"
 msgstr "类别"
 
 #: templates/importa_anteprima.html:19
-#: templates/modifica_transazione_onchain.html:25 templates/transazioni.html:220
+#: templates/modifica_transazione_onchain.html:25 templates/transazioni.html:236
 #: templates/transazioni_lightning.html:181
 #: templates/transazioni_onchain.html:180
 msgid "Sottocategoria"
@@ -1113,93 +1284,89 @@ msgstr "语言和主题管理功能将很快整合到这里."
 msgid "Salva Impostazioni"
 msgstr "保存设置"
 
-#: templates/index.html:1 templates/index.html:3
+#: templates/index.html:2 templates/index.html:5
 msgid "Dashboard"
 msgstr "仪表板"
 
-#: templates/index.html:5
+#: templates/index.html:7
 msgid "Qui puoi monitorare le tue entrate e uscite finanziarie."
 msgstr "在这里您可以追踪您的财务收入和支出."
 
-#: templates/index.html:19
+#: templates/index.html:31
 msgid "Riepilogo Patrimonio Totale (Fiat + ₿itcoin)"
 msgstr "总资产汇总（法币 + 比特币）"
 
-#: templates/index.html:31
+#: templates/index.html:47
 msgid "Liquidità Spendibile:"
 msgstr "可用流动资金："
 
-#: templates/index.html:48
+#: templates/index.html:64
 msgid "Risparmi & Futuro:"
 msgstr "储蓄与未来："
 
-#: templates/index.html:53
+#: templates/index.html:70
 msgid "Titoli:"
 msgstr "标题："
 
-#: templates/index.html:54 templates/index.html:174
+#: templates/index.html:74 templates/index.html:206
 msgid "Pensione:"
 msgstr "养老金："
 
-#: templates/index.html:60
+#: templates/index.html:82
 #, python-format
 msgid "Net Worth Totale (%(simbolo)s):"
 msgstr "总净资产 (%(simbolo)s):"
 
-#: templates/index.html:77
+#: templates/index.html:99
 msgid "Ripartizione del tuo Capitale"
 msgstr "您的资本明细"
 
-#: templates/index.html:95
+#: templates/index.html:108
 msgid "I controvalori in BTC/SATS sono calcolati"
 msgstr "BTC/SATS 汇率计算如下"
 
-#: templates/index.html:95
-msgid ""
-"in base\n"
-"            al prezzo attuale di mercato."
-msgstr ""
-"in base\n"
-"            al prezzo attuale di mercato."
+#: templates/index.html:108
+msgid "in base al prezzo attuale di mercato."
+msgstr "基于当前市场价格。"
 
-#: templates/index.html:109
+#: templates/index.html:123
 msgid "TRACKER ₿itcoin on-chain🔗"
 msgstr "追踪器 ₿比特币链上🔗"
 
-#: templates/index.html:115 templates/index.html:139 templates/index.html:179
+#: templates/index.html:129 templates/index.html:157 templates/index.html:212
 msgid "Analisi"
 msgstr "输出分析"
 
-#: templates/index.html:125 templates/index.html:148
+#: templates/index.html:140 templates/index.html:168
 msgid "Saldo:"
 msgstr "平衡："
 
-#: templates/index.html:133
+#: templates/index.html:151
 msgid "TRACKER Lightning Network⚡️"
 msgstr "追踪器 闪电网络⚡️"
 
-#: templates/index.html:158
+#: templates/index.html:181
 #, python-format
 msgid "TRACKER %(simbolo)s"
 msgstr "追踪器 %(simbolo)s"
 
-#: templates/index.html:163
+#: templates/index.html:188
 msgid "Banca:"
 msgstr "银行:"
 
-#: templates/index.html:168
+#: templates/index.html:194
 msgid "Contanti:"
 msgstr "银行:"
 
-#: templates/index.html:171
+#: templates/index.html:200
 msgid "Investimenti:"
 msgstr "投资业绩:"
 
-#: templates/index.html:183
+#: templates/index.html:219
 msgid "Saldo"
 msgstr "平衡"
 
-#: templates/index.html:193
+#: templates/index.html:226
 msgid "Importa CSV Banca"
 msgstr "导入 CSV 银行"
 
@@ -1317,22 +1484,22 @@ msgid "Conto:"
 msgstr "银行:"
 
 #: templates/modifica_transazione.html:106 templates/nuova_transazione.html:110
-#: templates/transazioni.html:53 templates/transazioni.html:285
+#: templates/transazioni.html:53 templates/transazioni.html:301
 msgid "Banca"
 msgstr "银行"
 
 #: templates/modifica_transazione.html:107 templates/nuova_transazione.html:111
-#: templates/transazioni.html:65 templates/transazioni.html:286
+#: templates/transazioni.html:69 templates/transazioni.html:302
 msgid "Contanti"
 msgstr "银行"
 
 #: templates/modifica_transazione.html:108 templates/nuova_transazione.html:112
-#: templates/transazioni.html:76 templates/transazioni.html:287
+#: templates/transazioni.html:86 templates/transazioni.html:303
 msgid "Investimenti"
 msgstr "投资业绩"
 
 #: templates/modifica_transazione.html:109 templates/nuova_transazione.html:113
-#: templates/transazioni.html:85 templates/transazioni.html:288
+#: templates/transazioni.html:100 templates/transazioni.html:304
 msgid "Pensione"
 msgstr "养老金"
 
@@ -1702,63 +1869,63 @@ msgstr "交易记录 (%(simbolo)s)"
 msgid "Nuova Transazione"
 msgstr "新交易"
 
-#: templates/transazioni.html:104
+#: templates/transazioni.html:120
 msgid "Saldo Totale"
 msgstr "总余额"
 
-#: templates/transazioni.html:128 templates/transazioni_lightning.html:89
+#: templates/transazioni.html:144 templates/transazioni_lightning.html:89
 #: templates/transazioni_onchain.html:88
 msgid "Esporta CSV"
 msgstr "导出 CSV 文件"
 
-#: templates/transazioni.html:143 templates/transazioni_lightning.html:103
+#: templates/transazioni.html:159 templates/transazioni_lightning.html:103
 #: templates/transazioni_onchain.html:102
 msgid "Esporta per mese"
 msgstr "按月导出 CSV 文件"
 
-#: templates/transazioni.html:167 templates/transazioni_lightning.html:127
+#: templates/transazioni.html:183 templates/transazioni_lightning.html:127
 #: templates/transazioni_onchain.html:126
 msgid "Azioni Rapide"
 msgstr "快速操作"
 
-#: templates/transazioni.html:183 templates/transazioni_lightning.html:143
+#: templates/transazioni.html:199 templates/transazioni_lightning.html:143
 #: templates/transazioni_onchain.html:142
 msgid "Modifica"
 msgstr "编辑"
 
-#: templates/transazioni.html:190
+#: templates/transazioni.html:206
 msgid "Sei sicuro di voler eliminare le transazioni selezionate?"
 msgstr "您确定要删除所选交易记录吗？"
 
-#: templates/transazioni.html:200 templates/transazioni_lightning.html:160
+#: templates/transazioni.html:216 templates/transazioni_lightning.html:160
 #: templates/transazioni_onchain.html:159
 msgid "Elimina Selezionate"
 msgstr "删除所选内容"
 
-#: templates/transazioni.html:213 templates/transazioni_lightning.html:173
+#: templates/transazioni.html:229 templates/transazioni_lightning.html:173
 #: templates/transazioni_onchain.html:172
 msgid "Seleziona tutti"
 msgstr "全选"
 
-#: templates/transazioni.html:216 templates/transazioni_lightning.html:176
+#: templates/transazioni.html:232 templates/transazioni_lightning.html:176
 #: templates/transazioni_onchain.html:175
 msgid "ID"
 msgstr "ID"
 
-#: templates/transazioni.html:227
+#: templates/transazioni.html:243
 #, python-format
 msgid "Valore BTC (%(simbolo)s)"
 msgstr "BTC 价值 (%(simbolo)s)"
 
-#: templates/transazioni.html:230
+#: templates/transazioni.html:246
 msgid "Conto"
 msgstr "我数数"
 
-#: templates/transazioni.html:231
+#: templates/transazioni.html:247
 msgid "Note"
 msgstr "笔记"
 
-#: templates/transazioni.html:240
+#: templates/transazioni.html:256
 msgid "Transazione automatica bloccata dal sistema"
 msgstr "自动交易已被系统阻止"
 
@@ -2015,3 +2182,24 @@ msgstr "费用"
 
 #~ msgid "Aggiungi una nuova transazione On-chain"
 #~ msgstr "添加新的链上交易"
+
+#~ msgid "Performance Investimenti"
+#~ msgstr "投资业绩"
+
+#~ msgid "Modifica il nome e clicca sul dischetto o premi Invio"
+#~ msgstr "更改名称，然后单击磁盘或按 Enter 键"
+
+#~ msgid "Salva nome"
+#~ msgstr "保存名称"
+
+#~ msgid "Salva valore"
+#~ msgstr "节省价值"
+
+#~ msgid "Andamento Patrimoniale Euro"
+#~ msgstr "欧元资产表现"
+
+#~ msgid "Saldo Storico Patrimoniale (Controvalore"
+#~ msgstr "历史平衡（反比）"
+
+#~ msgid "Elimina errore"
+#~ msgstr "删除错误"
