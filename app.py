@@ -1950,9 +1950,9 @@ def analytics_banca():
         WHERE user_id = ? AND conto = 'BANCA'
     """, (current_user.id,))
     row_saldo = cursor.fetchone()
-    saldo_totale_banca = float(
-        row_saldo[0]) if row_saldo and row_saldo[0] is not None else 0.0
-    conn.close()
+    saldo_totale_banca = (
+        float(row_saldo[0]) if row_saldo and row_saldo[0] is not None else 0.0
+    ) * tasso_fiat
 
     return render_template('analytics_banca.html',
                            labels_spese=labels_spese,
@@ -2042,9 +2042,9 @@ def analytics_contanti():
         WHERE user_id = ? AND conto = 'CONTANTI'
     """, (current_user.id,))
     row_saldo = cursor.fetchone()
-    saldo_totale_contanti = float(
-        row_saldo[0]) if row_saldo and row_saldo[0] is not None else 0.0
-    conn.close()
+    saldo_totale_contanti = (
+        float(row_saldo[0]) if row_saldo and row_saldo[0] is not None else 0.0
+    ) * tasso_fiat
 
     return render_template('analytics_contanti.html',
                            labels_spese=labels_spese,
@@ -2218,6 +2218,101 @@ def analytics_investimenti():
                            )
 
 
+@app.route('/analytics/pensione')
+@login_required
+def analytics_pensione():
+    from flask_babel import gettext as _
+    from db.db_utils import get_db_connection
+
+    user_currency = getattr(current_user, 'default_currency', 'EUR') or 'EUR'
+    info_valuta = VALUTE_SUPPORTATE.get(user_currency, {'simbolo': '€'})
+    simbolo_valuta = info_valuta.get('simbolo', '€') if isinstance(
+        info_valuta, dict) else info_valuta
+
+    tasso_fiat = float(get_exchange_rate('EUR', user_currency)
+                       or 1.0) if user_currency != 'EUR' else 1.0
+
+    mese_selezionato = request.args.get('mese')
+    anno_selezionato = request.args.get('anno')
+
+    if mese_selezionato:
+        mese_selezionato = mese_selezionato.strip() or None
+        if mese_selezionato:
+            anno_selezionato = None
+
+    if anno_selezionato:
+        anno_selezionato = anno_selezionato.strip() or None
+        if anno_selezionato:
+            mese_selezionato = None
+
+    # Recupero dati filtrati sul conto PENSIONE
+    conn = get_db_connection()
+    cursor = conn.cursor()
+
+    filtro_tempo = ""
+    parametri_base = [current_user.id]
+    if mese_selezionato:
+        filtro_tempo = "AND SUBSTR(data, 1, 7) = ?"
+        parametri_base.append(mese_selezionato)
+    elif anno_selezionato:
+        filtro_tempo = "AND SUBSTR(data, 1, 4) = ?"
+        parametri_base.append(anno_selezionato)
+
+    # 1. Entrate (versamenti sul conto PENSIONE)
+    cursor.execute(f"""
+        SELECT COALESCE(sottocategoria, 'Versamenti'), SUM(ABS(COALESCE(importo_valuta_base, importo))) as totale
+        FROM transazioni
+        WHERE user_id = ? AND conto = 'PENSIONE' AND importo > 0 {filtro_tempo}
+        GROUP BY sottocategoria
+        ORDER BY totale DESC
+    """, tuple(parametri_base))
+    righe_entrate = cursor.fetchall()
+    labels_entrate = [r[0] if r[0] else 'Versamenti' for r in righe_entrate]
+    valori_entrate = [round(float(r[1] or 0) * tasso_fiat, 2)
+                      for r in righe_entrate]
+    tot_entrate = sum(valori_entrate)
+
+    # 2. Uscite / Costi sul conto PENSIONE
+    cursor.execute(f"""
+        SELECT COALESCE(categoria, 'Altro'), SUM(ABS(COALESCE(importo_valuta_base, importo))) as totale
+        FROM transazioni
+        WHERE user_id = ? AND conto = 'PENSIONE' AND importo < 0 {filtro_tempo}
+        GROUP BY categoria
+        ORDER BY totale DESC
+    """, tuple(parametri_base))
+    righe_spese = cursor.fetchall()
+    labels_spese = [r[0] if r[0] else 'Altro' for r in righe_spese]
+    valori_spese = [round(float(r[1] or 0) * tasso_fiat, 2)
+                    for r in righe_spese]
+    tot_spese = sum(valori_spese)
+
+    conn.close()
+
+    delta = tot_entrate - tot_spese
+
+    # 3. Capitale totale pensione storico (senza toccare la variabile _)
+    risultato_saldo = get_transazioni_con_saldo(current_user.id)
+    s_pen_eur = risultato_saldo[4]
+    capitale_pensione_totale = abs(float(s_pen_eur or 0.0)) * tasso_fiat
+    quota_prelevabile_30 = capitale_pensione_totale * 0.30
+
+    return render_template('analytics_pensione.html',
+                           labels_spese=labels_spese,
+                           valori_spese=valori_spese,
+                           labels_entrate=labels_entrate,
+                           valori_entrate=valori_entrate,
+                           tot_entrate=tot_entrate,
+                           tot_spese=tot_spese,
+                           delta=delta,
+                           capitale_pensione_totale=capitale_pensione_totale,
+                           quota_prelevabile_30=quota_prelevabile_30,
+                           mese_selezionato=mese_selezionato,
+                           anno_selezionato=anno_selezionato,
+                           simbolo_valuta=simbolo_valuta,
+                           titolo_pagina=_('Statistiche Fondo Pensione')
+                           )
+
+
 @app.route('/toggle_stato_asset/<int:asset_id>', methods=['POST'])
 @login_required
 def toggle_stato_asset(asset_id):
@@ -2333,101 +2428,6 @@ def elimina_cronologia(history_id, tipo):
 
     # <-- Aggiornato qui (o gestito in base al tipo)
     return redirect(url_for('analytics_investimenti'))
-
-
-@app.route('/analytics/pensione')
-@login_required
-def analytics_pensione():
-    from flask_babel import gettext as _
-    from db.db_utils import get_db_connection
-
-    user_currency = getattr(current_user, 'default_currency', 'EUR') or 'EUR'
-    info_valuta = VALUTE_SUPPORTATE.get(user_currency, {'simbolo': '€'})
-    simbolo_valuta = info_valuta.get('simbolo', '€') if isinstance(
-        info_valuta, dict) else info_valuta
-
-    tasso_fiat = float(get_exchange_rate('EUR', user_currency)
-                       or 1.0) if user_currency != 'EUR' else 1.0
-
-    mese_selezionato = request.args.get('mese')
-    anno_selezionato = request.args.get('anno')
-
-    if mese_selezionato:
-        mese_selezionato = mese_selezionato.strip() or None
-        if mese_selezionato:
-            anno_selezionato = None
-
-    if anno_selezionato:
-        anno_selezionato = anno_selezionato.strip() or None
-        if anno_selezionato:
-            mese_selezionato = None
-
-    # Recupero dati filtrati sul conto PENSIONE
-    conn = get_db_connection()
-    cursor = conn.cursor()
-
-    filtro_tempo = ""
-    parametri_base = [current_user.id]
-    if mese_selezionato:
-        filtro_tempo = "AND SUBSTR(data, 1, 7) = ?"
-        parametri_base.append(mese_selezionato)
-    elif anno_selezionato:
-        filtro_tempo = "AND SUBSTR(data, 1, 4) = ?"
-        parametri_base.append(anno_selezionato)
-
-    # 1. Entrate (versamenti sul conto PENSIONE)
-    cursor.execute(f"""
-        SELECT COALESCE(sottocategoria, 'Versamenti'), SUM(ABS(COALESCE(importo_valuta_base, importo))) as totale
-        FROM transazioni
-        WHERE user_id = ? AND conto = 'PENSIONE' AND importo > 0 {filtro_tempo}
-        GROUP BY sottocategoria
-        ORDER BY totale DESC
-    """, tuple(parametri_base))
-    righe_entrate = cursor.fetchall()
-    labels_entrate = [r[0] if r[0] else 'Versamenti' for r in righe_entrate]
-    valori_entrate = [round(float(r[1] or 0) * tasso_fiat, 2)
-                      for r in righe_entrate]
-    tot_entrate = sum(valori_entrate)
-
-    # 2. Uscite / Costi sul conto PENSIONE
-    cursor.execute(f"""
-        SELECT COALESCE(categoria, 'Altro'), SUM(ABS(COALESCE(importo_valuta_base, importo))) as totale
-        FROM transazioni
-        WHERE user_id = ? AND conto = 'PENSIONE' AND importo < 0 {filtro_tempo}
-        GROUP BY categoria
-        ORDER BY totale DESC
-    """, tuple(parametri_base))
-    righe_spese = cursor.fetchall()
-    labels_spese = [r[0] if r[0] else 'Altro' for r in righe_spese]
-    valori_spese = [round(float(r[1] or 0) * tasso_fiat, 2)
-                    for r in righe_spese]
-    tot_spese = sum(valori_spese)
-
-    conn.close()
-
-    delta = tot_entrate - tot_spese
-
-    # 3. Capitale totale pensione storico (senza toccare la variabile _)
-    risultato_saldo = get_transazioni_con_saldo(current_user.id)
-    s_pen_eur = risultato_saldo[4]
-    capitale_pensione_totale = abs(float(s_pen_eur or 0.0)) * tasso_fiat
-    quota_prelevabile_30 = capitale_pensione_totale * 0.30
-
-    return render_template('analytics_pensione.html',
-                           labels_spese=labels_spese,
-                           valori_spese=valori_spese,
-                           labels_entrate=labels_entrate,
-                           valori_entrate=valori_entrate,
-                           tot_entrate=tot_entrate,
-                           tot_spese=tot_spese,
-                           delta=delta,
-                           capitale_pensione_totale=capitale_pensione_totale,
-                           quota_prelevabile_30=quota_prelevabile_30,
-                           mese_selezionato=mese_selezionato,
-                           anno_selezionato=anno_selezionato,
-                           simbolo_valuta=simbolo_valuta,
-                           titolo_pagina=_('Statistiche Fondo Pensione')
-                           )
 
 
 @app.route('/faq')
@@ -2726,6 +2726,7 @@ def api_drill_down():
     anno = request.args.get('anno')
     mese = request.args.get('mese')
     tipo_movimento = request.args.get('tipo_movimento')
+    conto = request.args.get('conto')
     # Raccogliamo il tipo corrente
     tipo_pagina = request.args.get('tipo', 'EURO').upper()
 
@@ -2742,6 +2743,9 @@ def api_drill_down():
         })
 
     categoria = categoria.strip()
+    mese = mese.strip() if mese and mese.strip() else None
+    anno = anno.strip() if anno and anno.strip() else None
+    conto = conto.strip().upper() if conto and conto.strip() else None
 
     tasso_cambio = 1.0
     if valuta_pref != 'EUR':
@@ -2777,12 +2781,18 @@ def api_drill_down():
         filtro_segno_fiat = "AND importo > 0" if tipo_movimento == 'entrate' else (
             "AND importo < 0" if tipo_movimento == 'spese' else "")
         where_fiat = ["user_id = ?", condizione_cat]
-        params_fiat = list(params_base) + params_tempo
+        params_fiat = list(params_base)
+
+        if conto:
+            where_fiat.append("conto = ?")
+            params_fiat.append(conto)
+
+        params_fiat.extend(params_tempo)
 
         query_fiat = f"""
             SELECT data, descrizione, importo, valuta
             FROM transazioni
-            WHERE {" AND ".join(where_fiat)} {filtro_segno_fiat}
+            WHERE {" AND ".join(where_fiat)} {filtro_tempo} {filtro_segno_fiat}
             ORDER BY data DESC
         """
         cursor.execute(query_fiat, tuple(params_fiat))
@@ -2817,7 +2827,7 @@ def api_drill_down():
         query_ln = f"""
             SELECT data, descrizione, satoshi
             FROM transazioni_lightning
-            WHERE {" AND ".join(where_ln)} {filtro_segno_ln}
+            WHERE {" AND ".join(where_ln)} {filtro_tempo} {filtro_segno_ln}
             ORDER BY data DESC
         """
         cursor.execute(query_ln, tuple(params_ln))
@@ -2833,7 +2843,7 @@ def api_drill_down():
         query_btc = f"""
             SELECT data, descrizione, importo_btc
             FROM transazioni_onchain
-            WHERE {" AND ".join(where_btc)} {filtro_segno_btc}
+            WHERE {" AND ".join(where_btc)} {filtro_tempo} {filtro_segno_btc}
             ORDER BY data DESC
         """
         cursor.execute(query_btc, tuple(params_btc))

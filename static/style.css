@@ -1128,3 +1128,18 @@ li.lightning-error {
         max-width: 100%;
     }
 }
+/* Griglia superiore Dashboard: 2 colonne su desktop, 1 colonna su mobile */
+.dashboard-top-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.dashboard-grid-col {
+    min-width: 0;
+}
+
+@media (max-width: 768px) {
+    .dashboard-top-grid {
+        grid-template-columns: 1fr;
+    }
+}

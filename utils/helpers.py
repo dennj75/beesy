@@ -1,4 +1,5 @@
 import datetime
+import time
 import requests
 from db.db_utils import leggi_transazioni_da_db
 
@@ -55,26 +56,52 @@ def formatta_importo(importo, valuta='EUR'):
     return f"{importo:.2f} {simbolo}"
 
 
+# Cache in memoria: {(from_curr, to_curr, date_key): (rate, timestamp)}
+_EXCHANGE_RATE_CACHE = {}
+# Ultimo tasso valido conosciuto per coppia: {(from_curr, to_curr): rate}
+_LAST_VALID_RATES = {}
+_CACHE_TTL_SECONDS = 1800  # 30 minuti
+
+
 def get_exchange_rate(from_currency, to_currency, date_str=None):
     """
-    Restituisce il tasso di cambio tra due valute con timeout ultra-rapido
-    e protezione totale contro i blocchi di rete.
+    Restituisce il tasso di cambio tra due valute con cache in memoria,
+    timeout rapido e fallback sull'ultimo tasso valido conosciuto.
     """
     if not from_currency or not to_currency or from_currency == to_currency:
         return 1.0
 
+    from_currency = from_currency.upper().strip()
+    to_currency = to_currency.upper().strip()
+    date_key = str(date_str)[:10] if date_str else "latest"
+    cache_key = (from_currency, to_currency, date_key)
+    now = time.time()
+
+    # 1. Se in cache ed è ancora fresco (o è una data storica immutabile), restituiscilo subito
+    if cache_key in _EXCHANGE_RATE_CACHE:
+        cached_rate, cached_ts = _EXCHANGE_RATE_CACHE[cache_key]
+        if date_key != "latest" or (now - cached_ts) < _CACHE_TTL_SECONDS:
+            return cached_rate
+
     try:
-        # API gratuita della Banca Centrale Europea (Frankfurter)
-        url = f"https://api.frankfurter.app/latest?from={from_currency}&to={to_currency}"
-        # Timeout abbassato a 2 secondi per evitare qualsiasi blocco del server
-        response = requests.get(url, timeout=2)
+        endpoint = date_key if date_key != "latest" else "latest"
+        url = f"https://api.frankfurter.app/{endpoint}?from={from_currency}&to={to_currency}"
+        response = requests.get(url, timeout=3)
         if response.status_code == 200:
             data = response.json()
-            return float(data['rates'].get(to_currency, 1.0))
+            rate = data.get("rates", {}).get(to_currency)
+            if rate and float(rate) > 0:
+                rate = float(rate)
+                _EXCHANGE_RATE_CACHE[cache_key] = (rate, now)
+                _LAST_VALID_RATES[(from_currency, to_currency)] = rate
+                return rate
     except Exception as e:
-        # Stampiamo l'errore senza bloccare l'esecuzione
         print(
-            f"⚠️ API cambio non disponibile ({from_currency} -> {to_currency}), uso fallback: {e}")
+            f"⚠️ API cambio non disponibile ({from_currency} -> {to_currency}), uso ultimo tasso valido: {e}"
+        )
 
-    # Fallback immediato: se la rete fallisce, l'app non si blocca e usa 1.0
+    # 2. Fallback: ultimo tasso valido ottenuto nella sessione invece di 1.0
+    if (from_currency, to_currency) in _LAST_VALID_RATES:
+        return _LAST_VALID_RATES[(from_currency, to_currency)]
+
     return 1.0

@@ -458,17 +458,20 @@ def get_transazioni_con_saldo_lightning(user_id):
 
 
 def get_transazioni_con_saldo_onchain(user_id):
-    """Recupera transazioni On-chain e calcola il saldo reale BTC rispettando i segni del DB e le fee."""
+    """Recupera transazioni On-chain e calcola il saldo reale BTC."""
     transazioni = leggi_transazioni_da_db_onchain(user_id)
 
     saldo_btc = 0.0
 
     for t in transazioni:
         importo = float(t.get('importo_btc', 0) or 0)
-        fee = float(t.get('fee', 0) or 0)
+        fee = abs(float(t.get('fee', 0) or 0))
+        categoria = str(t.get('categoria', '') or '').strip().lower()
 
         saldo_btc += importo
-        saldo_btc -= abs(fee)
+        # Sottrai la fee solo sulle uscite (non sulle entrate già nette sul wallet)
+        if categoria != 'entrate' and importo < 0:
+            saldo_btc -= fee
 
     return transazioni, saldo_btc
 
