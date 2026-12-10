@@ -280,7 +280,7 @@ block content %}
             {{ t.importo | formatta_importo(t.valuta) }} {% if t.valuta and
             t.valuta != current_user.default_currency %}
             <br /><small style="color: #888">
-              ({{ "%.2f"|format(t.importo_valuta_base | float) }} {{
+              ({{ "%.2f"|format(t.importo_in_valuta_utente | float) }} {{
               current_user.default_currency | currency_symbol }})
             </small>
             {% endif %}

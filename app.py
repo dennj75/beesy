@@ -534,6 +534,19 @@ def transazioni():
     dati_ordinati = sorted(dati, key=lambda x: (
         x['data'], x['id']), reverse=True)
 
+    # Ordiniamo la lista 'dati' per data decrescente e id decrescente
+    dati_ordinati = [
+        dict(r) for r in sorted(dati, key=lambda x: (x['data'], x['id']), reverse=True)
+    ]
+
+    for t in dati_ordinati:
+        base_eur = float(
+            t.get('importo_valuta_base')
+            if t.get('importo_valuta_base') is not None
+            else (t.get('importo') or 0.0)
+        )
+        t['importo_in_valuta_utente'] = base_eur * tasso_fiat
+
     return render_template(
         'transazioni.html',
         transazioni=dati_ordinati,
