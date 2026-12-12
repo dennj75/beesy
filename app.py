@@ -531,10 +531,6 @@ def transazioni():
     saldo_totale_fiat = banca + contanti + invest + pen
 
     # Ordiniamo la lista 'dati' per data decrescente e id decrescente
-    dati_ordinati = sorted(dati, key=lambda x: (
-        x['data'], x['id']), reverse=True)
-
-    # Ordiniamo la lista 'dati' per data decrescente e id decrescente
     dati_ordinati = [
         dict(r) for r in sorted(dati, key=lambda x: (x['data'], x['id']), reverse=True)
     ]
