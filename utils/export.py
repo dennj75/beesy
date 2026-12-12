@@ -78,7 +78,7 @@ def genera_stringa_backup_json(user_id=None):
         valuta_utente_pref = "EUR"
         try:
             cursor.execute(
-                "SELECT default_currency FROM user WHERE id = ?", (user_id,))
+                "SELECT default_currency FROM users WHERE id = ?", (user_id,))
             res_user = cursor.fetchone()
             if res_user and "default_currency" in res_user.keys() and res_user["default_currency"]:
                 valuta_utente_pref = res_user["default_currency"]
@@ -98,11 +98,18 @@ def genera_stringa_backup_json(user_id=None):
         # Gestiamo assets_history e mapping_categorie con controllo preventivo se non esistessero colonne user_id
         try:
             assets_history_data = cursor.execute(
-                "SELECT * FROM assets_history WHERE user_id = ?", (user_id,)).fetchall()
+                """
+                SELECT h.*, w.nome_asset
+                FROM assets_history h
+                JOIN assets_watch w ON h.asset_id = w.id
+                WHERE w.user_id = ?
+                """,
+                (user_id,),
+            ).fetchall()
         except Exception:
             assets_history_data = cursor.execute(
-                "SELECT * FROM assets_history").fetchall()
-
+                "SELECT * FROM assets_history"
+            ).fetchall()
         try:
             mapping_data = cursor.execute(
                 "SELECT * FROM mapping_categorie WHERE user_id = ?", (user_id,)).fetchall()
@@ -257,6 +264,7 @@ def esporta_csv_per_mese_onchain(mese, user_id=None):
         })
 
     print(f"\n✅ File '{nome_file}' esportato correttamente con il saldo.")
+    return nome_file  # <-- Restituisce il nome del file se tutto va bene
 
 
 def esporta_csv_lightning(nome_file='exports/transazioni_lightning.csv', user_id=None):
@@ -405,7 +413,7 @@ def esporta_csv(nome_file='exports/transazioni.csv', user_id=None):
                 # Non serve più float(), perché importo è già un FLOAT grazie a leggi_transazioni_da_db
                 'importo': f'{importo:.2f}',
 
-                'controvalore_btc': f'{controvalore_btc:.8f}' if controvalore_btc is not None else '',
+                'controvalore_btc': f'{float(controvalore_btc):.8f}' if controvalore_btc is not None else '',
                 'valore_btc_eur': f'{valore_btc_eur:.2f}' if valore_btc_eur is not None else '',
                 'conto': transazione["conto"],
                 'note': transazione.get("note", '')
@@ -451,18 +459,22 @@ def esporta_csv_per_mese(mese, user_id=None):
         writer.writeheader()
 
         saldo = 0.0
-        for id_db, data, descrizione, categoria, sottocategoia, importo, controvalore_btc, valore_btc_eur, conto, note in transazioni:
+        for transazione in transazioni:
+            importo = float(transazione.get("importo") or 0.0)
+            controvalore_btc = transazione.get("controvalore_btc")
+            valore_btc_eur = transazione.get("valore_btc_eur")
+
             writer.writerow({
-                'id': id_db,
-                'data': data,
-                'descrizione': descrizione,
-                'categoria': categoria,
-                'sottocategoria': sottocategoia,
+                'id': transazione.get("id", ''),
+                'data': transazione.get("data", ''),
+                'descrizione': transazione.get("descrizione", ''),
+                'categoria': transazione.get("categoria", ''),
+                'sottocategoria': transazione.get("sottocategoria", ''),
                 'importo': f'{importo:.2f}',
-                'controvalore_btc': f'{controvalore_btc:.8f}' if controvalore_btc else '',
-                'valore_btc_eur': f'{valore_btc_eur:.2f}' if valore_btc_eur else '',
-                'conto': conto,
-                'note': note
+                'controvalore_btc': f'{float(controvalore_btc):.8f}' if controvalore_btc is not None else '',
+                'valore_btc_eur': f'{float(valore_btc_eur):.2f}' if valore_btc_eur is not None else '',
+                'conto': transazione.get("conto", ''),
+                'note': transazione.get("note", '') or ''
             })
             saldo += importo
 
@@ -480,3 +492,4 @@ def esporta_csv_per_mese(mese, user_id=None):
         })
 
     print(f"\n✅ File '{nome_file}' esportato correttamente con il saldo.")
+    return nome_file  # <-- Restituisce il nome del file se tutto va bene

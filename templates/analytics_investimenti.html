@@ -256,6 +256,21 @@ endblock %} {% block content %}
                   🔒
                 </button>
               </form>
+              <!-- PULSANTE ELIMINA ASSET -->
+              <form
+                action="{{ url_for('elimina_asset', asset_id=asset['id']) }}"
+                method="POST"
+                class="d-inline m-0 ms-1"
+                onsubmit="return confirm('{{ _('Sei sicuro di voler eliminare questo asset? Verranno eliminate anche tutte le sue rilevazioni storiche.') }}');"
+>
+                <button
+                  type="submit"
+                  class="btn btn-sm btn-outline-danger"
+                  title="{{ _('Elimina asset') }}"
+                >
+                  🗑️
+                </button>
+              </form>
             </td>
           </tr>
           {% endfor %}

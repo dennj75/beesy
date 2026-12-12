@@ -2087,11 +2087,29 @@ def analytics_investimenti():
 
     # 1. Recupero tutti gli asset (attivi e chiusi)
     cursor.execute("""
-        SELECT id, nome_asset, tipo_asset, capitale_investito, valore_attuale, COALESCE(stato, 'ATTIVO') as stato, data_aggiornamento
+        SELECT id, nome_asset, tipo_asset, capitale_investito, valore_attuale,
+               COALESCE(stato, 'ATTIVO') as stato,
+               COALESCE(valuta, 'EUR') as valuta,
+               data_aggiornamento
         FROM assets_watch
         WHERE user_id = ?
     """, (current_user.id,))
     rows_assets = cursor.fetchall()
+
+    # Cache dei tassi di conversione (valuta_origine -> user_currency) per non chiamare API inutilmente
+    cache_tassi = {}
+    mappa_tassi_asset = {}
+
+    def ottieni_tasso_asset(valuta_orig):
+        v_orig = (valuta_orig or 'EUR').upper()
+        v_dest = user_currency.upper()
+        if v_orig == v_dest:
+            return 1.0
+        chiave = f"{v_orig}->{v_dest}"
+        if chiave not in cache_tassi:
+            cache_tassi[chiave] = float(
+                get_exchange_rate(v_orig, v_dest) or 1.0)
+        return cache_tassi[chiave]
 
     lista_assets_attivi = []
     lista_assets_chiusi = []
@@ -2099,8 +2117,12 @@ def analytics_investimenti():
     totale_valore_attuale = 0.0
 
     for r in rows_assets:
-        capitale = float(r['capitale_investito'] or 0.0) * tasso_fiat
-        valore = float(r['valore_attuale'] or 0.0) * tasso_fiat
+        valuta_asset = (r['valuta'] or 'EUR').upper()
+        tasso_asset = ottieni_tasso_asset(valuta_asset)
+        mappa_tassi_asset[r['id']] = tasso_asset
+
+        capitale = float(r['capitale_investito'] or 0.0) * tasso_asset
+        valore = float(r['valore_attuale'] or 0.0) * tasso_asset
         rendimento = valore - capitale
         perc_rendimento = (rendimento / capitale *
                            100) if capitale > 0 else 0.0
@@ -2110,6 +2132,7 @@ def analytics_investimenti():
             'id': r['id'],
             'nome': r['nome_asset'],
             'tipo': r['tipo_asset'],
+            'valuta': valuta_asset,
             'capitale': capitale,
             'valore': valore,
             'rendimento': rendimento,
@@ -2132,20 +2155,29 @@ def analytics_investimenti():
     # 2. Recupero cronologia rilevazioni
     try:
         cursor.execute('''
-            SELECT h.*, w.nome_asset
+            SELECT h.*, w.nome_asset, COALESCE(w.valuta, 'EUR') AS valuta_asset
             FROM assets_history h
             JOIN assets_watch w ON h.asset_id = w.id
             WHERE w.user_id = ?
             ORDER BY h.data_rilevazione DESC
         ''', (current_user.id,))
-        cronologia_fiat = cursor.fetchall()
+        rows_cronologia = cursor.fetchall()
+        cronologia_fiat = []
+        for row_h in rows_cronologia:
+            h_dict = dict(row_h)
+            tasso_h = ottieni_tasso_asset(h_dict.get('valuta_asset'))
+            h_dict['valore_rilevato'] = float(
+                h_dict.get('valore_rilevato') or 0.0) * tasso_h
+            cronologia_fiat.append(h_dict)
     except Exception:
         cronologia_fiat = []
 
     # 3. Dati storici sia per il grafico globale sia per i singoli asset
     try:
         cursor.execute('''
-            SELECT SUBSTR(h.data_rilevazione, 1, 10) as giorno, h.valore_rilevato, h.asset_id, w.nome_asset, COALESCE(w.stato, 'ATTIVO') as stato
+            SELECT SUBSTR(h.data_rilevazione, 1, 10) as giorno, h.valore_rilevato, h.asset_id,
+                   w.nome_asset, COALESCE(w.stato, 'ATTIVO') as stato,
+                   COALESCE(w.valuta, 'EUR') as valuta_asset
             FROM assets_history h
             JOIN assets_watch w ON h.asset_id = w.id
             WHERE w.user_id = ?
@@ -2161,9 +2193,9 @@ def analytics_investimenti():
     for row in tutti_i_dati:
         giorno = row['giorno']
         a_id = str(row['asset_id'])
-        val_convertito = float(row['valore_rilevato'] or 0) * tasso_fiat
+        tasso_row = ottieni_tasso_asset(row['valuta_asset'])
+        val_convertito = float(row['valore_rilevato'] or 0) * tasso_row
 
-        # Popoliamo lo storico del singolo asset (vale sia per attivi che per chiusi!)
         if a_id not in storico_singoli:
             storico_singoli[a_id] = {
                 'nome': row['nome_asset'],
@@ -2173,12 +2205,10 @@ def analytics_investimenti():
         storico_singoli[a_id]['date'].append(giorno)
         storico_singoli[a_id]['valori'].append(round(val_convertito, 2))
 
-        # Nel grafico globale del portafoglio attuale sommiamo solo gli ATTIVI
         if (row['stato'] or 'ATTIVO').upper() == 'ATTIVO':
             if giorno not in giorni_dict:
                 giorni_dict[giorno] = {}
-            giorni_dict[giorno][row['asset_id']] = float(
-                row['valore_rilevato'] or 0)
+            giorni_dict[giorno][row['asset_id']] = val_convertito
 
     dati_grafico_fiat = []
     for giorno in sorted(giorni_dict.keys()):
@@ -2186,9 +2216,7 @@ def analytics_investimenti():
         dati_grafico_fiat.append({'giorno': giorno, 'totale': totale_giorno})
 
     date_fiat = [str(r['giorno']) for r in dati_grafico_fiat]
-    valori_fiat = [float(r['totale'] or 0) *
-                   tasso_fiat for r in dati_grafico_fiat]
-
+    valori_fiat = [float(r['totale'] or 0) for r in dati_grafico_fiat]
     conn.close()
 
     inflazione_stimata_annua = 2.0
@@ -2349,18 +2377,55 @@ def add_asset():
     nome = request.form.get('nome_asset')
     investito = request.form.get('capitale_investito')
     attuale = request.form.get('valore_attuale')
+    user_currency = getattr(current_user, 'default_currency', 'EUR') or 'EUR'
 
     if nome and investito and attuale:
         conn = get_db_connection()
         cursor = conn.cursor()
         cursor.execute('''
-            INSERT INTO assets_watch (user_id, nome_asset, capitale_investito, valore_attuale)
-            VALUES (?, ?, ?, ?)
-        ''', (current_user.id, nome, float(investito), float(attuale)))
+            INSERT INTO assets_watch (
+                user_id, nome_asset, capitale_investito, valore_attuale, valuta
+            )
+            VALUES (?, ?, ?, ?, ?)
+        ''', (current_user.id, nome, float(investito), float(attuale), user_currency))
         conn.commit()
         conn.close()
 
-    return redirect(url_for('analytics_investimenti'))  # <-- Aggiornato qui!
+    return redirect(url_for('analytics_investimenti'))
+
+
+@app.route('/elimina_asset/<int:asset_id>', methods=['POST'])
+@login_required
+def elimina_asset(asset_id):
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor()
+
+        # Verifichiamo che l'asset appartenga all'utente corrente
+        cursor.execute(
+            'SELECT id FROM assets_watch WHERE id = ? AND user_id = ?',
+            (int(asset_id), int(current_user.id))
+        )
+        asset = cursor.fetchone()
+
+        if asset:
+            # Eliminiamo prima le rilevazioni storiche collegate (sicuro anche se foreign_keys è OFF)
+            cursor.execute(
+                'DELETE FROM assets_history WHERE asset_id = ?',
+                (int(asset_id),)
+            )
+            # Eliminiamo l'asset stesso
+            cursor.execute(
+                'DELETE FROM assets_watch WHERE id = ? AND user_id = ?',
+                (int(asset_id), int(current_user.id))
+            )
+            conn.commit()
+
+        conn.close()
+    except Exception as e:
+        print(f"Errore durante l'eliminazione dell'asset: {e}")
+
+    return redirect(url_for('analytics_investimenti'))
 
 
 @app.route('/update_asset_value', methods=['POST'])
@@ -2368,26 +2433,48 @@ def add_asset():
 def update_asset_value():
     asset_id = request.form.get('asset_id')
     nuovo_valore = request.form.get('nuovo_valore')
+    user_currency = getattr(current_user, 'default_currency', 'EUR') or 'EUR'
 
     if asset_id and nuovo_valore:
         conn = get_db_connection()
         cursor = conn.cursor()
 
         cursor.execute('''
-            UPDATE assets_watch
-            SET valore_attuale = ?, data_aggiornamento = CURRENT_TIMESTAMP
+            SELECT COALESCE(valuta, 'EUR') AS valuta
+            FROM assets_watch
             WHERE id = ? AND user_id = ?
-        ''', (float(nuovo_valore), int(asset_id), current_user.id))
+        ''', (int(asset_id), current_user.id))
+        row_asset = cursor.fetchone()
 
-        cursor.execute('''
-            INSERT INTO assets_history (asset_id, valore_rilevato, data_rilevazione)
-            VALUES (?, ?, CURRENT_TIMESTAMP)
-        ''', (int(asset_id), float(nuovo_valore)))
+        if row_asset:
+            valuta_asset = row_asset['valuta'] or 'EUR'
+            valore_inserito = float(nuovo_valore)
 
-        conn.commit()
+            # Se la valuta corrente differisce da quella nativa dell'asset, convertiamo nella valuta dell'asset
+            if user_currency != valuta_asset:
+                tasso_verso_asset = float(
+                    get_exchange_rate(user_currency, valuta_asset) or 1.0
+                )
+                valore_da_salvare = valore_inserito * tasso_verso_asset
+            else:
+                valore_da_salvare = valore_inserito
+
+            cursor.execute('''
+                UPDATE assets_watch
+                SET valore_attuale = ?, data_aggiornamento = CURRENT_TIMESTAMP
+                WHERE id = ? AND user_id = ?
+            ''', (valore_da_salvare, int(asset_id), current_user.id))
+
+            cursor.execute('''
+                INSERT INTO assets_history (asset_id, valore_rilevato, data_rilevazione)
+                VALUES (?, ?, CURRENT_TIMESTAMP)
+            ''', (int(asset_id), valore_da_salvare))
+
+            conn.commit()
+
         conn.close()
 
-    return redirect(url_for('analytics_investimenti'))  # <-- Aggiornato qui!
+    return redirect(url_for('analytics_investimenti'))
 
 
 @app.route('/modifica_asset/<int:asset_id>', methods=['POST'])

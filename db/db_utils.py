@@ -183,6 +183,7 @@ def inizializza_db():
             capitale_investito REAL,
             valore_attuale REAL,
             stato TEXT DEFAULT 'ATTIVO',
+            valuta TEXT DEFAULT 'EUR',
             data_aggiornamento DATETIME DEFAULT CURRENT_TIMESTAMP,
             FOREIGN KEY(user_id) REFERENCES users(id)
         )
@@ -191,6 +192,12 @@ def inizializza_db():
     try:
         cursor.execute(
             "ALTER TABLE assets_watch ADD COLUMN stato TEXT DEFAULT 'ATTIVO'")
+    except sqlite3.OperationalError:
+        pass
+
+    try:
+        cursor.execute(
+            "ALTER TABLE assets_watch ADD COLUMN valuta TEXT DEFAULT 'EUR'")
     except sqlite3.OperationalError:
         pass
 
@@ -736,6 +743,7 @@ def saldo_iniziale_esistente():
 
 def leggi_transazioni_filtrate(filtro_data, user_id):
     conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
     cursor = conn.cursor()
     query = '''
         SELECT id, data, descrizione, categoria, sottocategoria, importo, controvalore_btc, valore_btc_eur, conto, note 
@@ -746,7 +754,7 @@ def leggi_transazioni_filtrate(filtro_data, user_id):
     cursor.execute(query, (user_id, filtro_data + '%'))
     righe = cursor.fetchall()
     conn.close()
-    return righe
+    return [dict(r) for r in righe]
 
 # ==========================================
 # 2. GESTIONE UTENTI & AUTH
@@ -918,7 +926,7 @@ def ripristino_database_completo(user_id, dati_json):
         if valuta_backup:
             try:
                 cursor.execute(
-                    "UPDATE user SET default_currency = ? WHERE id = ?", (valuta_backup, user_id))
+                    "UPDATE users SET default_currency = ? WHERE id = ?", (valuta_backup, user_id))
                 print(
                     f"DEBUG RIPRISTINO: Impostata valuta utente a {valuta_backup}")
             except Exception as e:
@@ -1016,25 +1024,67 @@ def ripristino_database_completo(user_id, dati_json):
             except Exception:
                 return []
 
-        # 5. IMPORT ASSETS WATCH (Investimenti Euro)
+        # 5. IMPORT ASSETS WATCH (Investimenti Euro/Multivaluta)
         assets_watch = dati_json.get('assets_watch', [])
-        print(f"DEBUG RIPRISTINO: Inserimento {len(assets_watch)} asset Fiat")
+        print(f"DEBUG RIPRISTINO: Inserimento {len(assets_watch)} asset")
         colonne_watch = ottieni_colonne("assets_watch")
         if colonne_watch:
             col_nome = "nome_asset" if "nome_asset" in colonne_watch else (
                 "asset" if "asset" in colonne_watch else None)
+            has_stato = "stato" in colonne_watch
+            has_valuta = "valuta" in colonne_watch
+
             for a in assets_watch:
                 if col_nome:
                     val_nome = a.get('nome_asset') or a.get(
                         'asset') or a.get('nome', 'Asset')
-                    cursor.execute(f'''
-                        INSERT INTO assets_watch (
-                            user_id, {col_nome}, tipo_asset, capitale_investito, valore_attuale, data_aggiornamento
-                        ) VALUES (?, ?, ?, ?, ?, ?)
-                    ''', (
-                        user_id, val_nome, a.get('tipo_asset', '📍'), a.get(
-                            'capitale_investito', 0), a.get('valore_attuale', 0), a.get('data_aggiornamento')
-                    ))
+                    val_stato = (a.get('stato') or 'ATTIVO').upper()
+                    val_valuta = (a.get('valuta') or 'EUR').upper()
+
+                    if has_stato and has_valuta:
+                        cursor.execute(f'''
+                            INSERT INTO assets_watch (
+                                user_id, {col_nome}, tipo_asset, capitale_investito, valore_attuale, stato, valuta, data_aggiornamento
+                            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                        ''', (
+                            user_id, val_nome, a.get('tipo_asset', 'FIAT'),
+                            a.get('capitale_investito', 0), a.get(
+                                'valore_attuale', 0),
+                            val_stato, val_valuta, a.get('data_aggiornamento')
+                        ))
+                    elif has_stato:
+                        cursor.execute(f'''
+                            INSERT INTO assets_watch (
+                                user_id, {col_nome}, tipo_asset, capitale_investito, valore_attuale, stato, data_aggiornamento
+                            ) VALUES (?, ?, ?, ?, ?, ?, ?)
+                        ''', (
+                            user_id, val_nome, a.get('tipo_asset', 'FIAT'),
+                            a.get('capitale_investito', 0), a.get(
+                                'valore_attuale', 0),
+                            val_stato, a.get('data_aggiornamento')
+                        ))
+                    elif has_valuta:
+                        cursor.execute(f'''
+                            INSERT INTO assets_watch (
+                                user_id, {col_nome}, tipo_asset, capitale_investito, valore_attuale, valuta, data_aggiornamento
+                            ) VALUES (?, ?, ?, ?, ?, ?, ?)
+                        ''', (
+                            user_id, val_nome, a.get('tipo_asset', 'FIAT'),
+                            a.get('capitale_investito', 0), a.get(
+                                'valore_attuale', 0),
+                            val_valuta, a.get('data_aggiornamento')
+                        ))
+                    else:
+                        cursor.execute(f'''
+                            INSERT INTO assets_watch (
+                                user_id, {col_nome}, tipo_asset, capitale_investito, valore_attuale, data_aggiornamento
+                            ) VALUES (?, ?, ?, ?, ?, ?)
+                        ''', (
+                            user_id, val_nome, a.get('tipo_asset', 'FIAT'),
+                            a.get('capitale_investito', 0), a.get(
+                                'valore_attuale', 0),
+                            a.get('data_aggiornamento')
+                        ))
 
         # 6. IMPORT ASSETS HISTORY (Rilevazioni Storiche)
         assets_hist = dati_json.get('assets_history', [])
@@ -1044,37 +1094,73 @@ def ripristino_database_completo(user_id, dati_json):
 
         if colonne_hist and assets_hist:
             has_user_id = "user_id" in colonne_hist
+            has_col_nome_watch = "nome_asset" in colonne_watch
+            has_col_asset_watch = "asset" in colonne_watch
 
             for h in assets_hist:
-                valore_rilevato = h.get(
-                    'valore_rilevato') or h.get('valore', 0)
+                valore_rilevato = h.get('valore_rilevato')
+                if valore_rilevato is None:
+                    valore_rilevato = h.get('valore', 0)
+
                 data_rilev = h.get('data_rilevazione') or h.get('data')
 
-                id_asset_corretto = h.get('asset_id')
+                id_asset_corretto = None
+                id_candidato = h.get('asset_id')
 
+                # 1) Se c'è un asset_id nel backup, verifichiamo che esista davvero in assets_watch per questo utente
+                if id_candidato is not None:
+                    cursor.execute(
+                        "SELECT id FROM assets_watch WHERE id = ? AND user_id = ?",
+                        (id_candidato, user_id)
+                    )
+                    esistente = cursor.fetchone()
+                    if esistente:
+                        id_asset_corretto = esistente[0]
+
+                # 2) Se l'ID non esiste più (es. dopo un nuovo INSERT), cerchiamo per nome asset
                 if not id_asset_corretto:
-                    nome_da_cercare = h.get('nome_asset') or h.get(
-                        'asset') or h.get('nome')
+                    nome_da_cercare = (
+                        h.get('nome_asset')
+                        or h.get('asset')
+                        or h.get('nome')
+                    )
                     if nome_da_cercare:
-                        cursor.execute("""
-                            SELECT id FROM assets_watch 
-                            WHERE (nome_asset = ? OR asset = ?) AND user_id = ?
-                        """, (nome_da_cercare, nome_da_cercare, user_id))
-                        res = cursor.fetchone()
-                        if res:
-                            id_asset_corretto = res[0]
+                        condizioni = []
+                        params = []
+                        if has_col_nome_watch:
+                            condizioni.append("nome_asset = ?")
+                            params.append(nome_da_cercare)
+                        if has_col_asset_watch:
+                            condizioni.append("asset = ?")
+                            params.append(nome_da_cercare)
+
+                        if condizioni:
+                            query_nome = f"""
+                                SELECT id FROM assets_watch
+                                WHERE ({' OR '.join(condizioni)}) AND user_id = ?
+                                LIMIT 1
+                            """
+                            params.append(user_id)
+                            cursor.execute(query_nome, tuple(params))
+                            res = cursor.fetchone()
+                            if res:
+                                id_asset_corretto = res[0]
 
                 if id_asset_corretto:
                     if has_user_id:
                         cursor.execute('''
-                            INSERT INTO assets_history (asset_id, valore_rilevato, data_rilevazione, user_id) 
+                            INSERT INTO assets_history (asset_id, valore_rilevato, data_rilevazione, user_id)
                             VALUES (?, ?, ?, ?)
                         ''', (id_asset_corretto, valore_rilevato, data_rilev, user_id))
                     else:
                         cursor.execute('''
-                            INSERT INTO assets_history (asset_id, valore_rilevato, data_rilevazione) 
+                            INSERT INTO assets_history (asset_id, valore_rilevato, data_rilevazione)
                             VALUES (?, ?, ?)
                         ''', (id_asset_corretto, valore_rilevato, data_rilev))
+                else:
+                    print(
+                        f"⚠️ RIPRISTINO STORICO: Rilevazione saltata perché non associabile ad alcun asset (h={h})"
+                    )
 
         # 7. IMPORT MAPPING CATEGORIE
         mapping_cat = dati_json.get('mapping_categorie', [])
