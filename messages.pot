@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-15 23:22+0100\n"
+"POT-Creation-Date: 2026-12-13 18:20+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -349,41 +349,41 @@ msgstr ""
 msgid "On-chain"
 msgstr ""
 
-#: app.py:568
+#: app.py:577
 msgid "Importo non valido"
 msgstr ""
 
-#: app.py:1864
+#: app.py:1873
 #, python-format
 msgid "Statistiche %(simbolo)s"
 msgstr ""
 
-#: app.py:1865
+#: app.py:1874
 msgid "Statistiche Lightning (⚡)"
 msgstr ""
 
-#: app.py:1866
+#: app.py:1875
 msgid "Statistiche On-chain (₿)"
 msgstr ""
 
-#: app.py:1875 templates/analytics.html:1 templates/base.html:220
+#: app.py:1884 templates/analytics.html:1 templates/base.html:220
 #: templates/base.html:232 templates/base.html:247
 msgid "Statistiche"
 msgstr ""
 
-#: app.py:1963 templates/analytics_banca.html:1
+#: app.py:1972 templates/analytics_banca.html:1
 msgid "Statistiche Conto Banca"
 msgstr ""
 
-#: app.py:2055 templates/analytics_contanti.html:1
+#: app.py:2064 templates/analytics_contanti.html:1
 msgid "Statistiche Contante"
 msgstr ""
 
-#: app.py:2201
+#: app.py:2238
 msgid "Statistiche & Gestione Investimenti"
 msgstr ""
 
-#: app.py:2429
+#: app.py:2349
 msgid "Statistiche Fondo Pensione"
 msgstr ""
 
@@ -503,7 +503,7 @@ msgstr ""
 
 #: templates/analytics.html:286 templates/analytics_banca.html:313
 #: templates/analytics_contanti.html:231
-#: templates/analytics_investimenti.html:385
+#: templates/analytics_investimenti.html:400
 #: templates/analytics_pensione.html:389 templates/importa_anteprima.html:14
 #: templates/modifica_transazione_onchain.html:8 templates/transazioni.html:233
 #: templates/transazioni_lightning.html:177
@@ -546,8 +546,8 @@ msgstr ""
 #: templates/analytics.html:309 templates/analytics.html:319
 #: templates/analytics_banca.html:334 templates/analytics_banca.html:344
 #: templates/analytics_contanti.html:252 templates/analytics_contanti.html:262
-#: templates/analytics_investimenti.html:462
-#: templates/analytics_investimenti.html:476
+#: templates/analytics_investimenti.html:477
+#: templates/analytics_investimenti.html:491
 #: templates/analytics_pensione.html:257 templates/analytics_pensione.html:271
 msgid "Chiudi"
 msgstr ""
@@ -642,7 +642,7 @@ msgid "Performance e Registrazione Mese per Asset"
 msgstr ""
 
 #: templates/analytics_investimenti.html:154
-#: templates/analytics_investimenti.html:289
+#: templates/analytics_investimenti.html:304
 msgid "Nome Asset"
 msgstr ""
 
@@ -654,8 +654,8 @@ msgstr ""
 msgid "Valore Attuale"
 msgstr ""
 
-#: templates/analytics_investimenti.html:157 templates/index.html:134
-#: templates/index.html:162
+#: templates/analytics_investimenti.html:157 templates/index.html:135
+#: templates/index.html:163
 msgid "Rendimento"
 msgstr ""
 
@@ -664,7 +664,7 @@ msgid "Registra Valore Mese"
 msgstr ""
 
 #: templates/analytics_investimenti.html:159
-#: templates/analytics_investimenti.html:293
+#: templates/analytics_investimenti.html:308
 msgid "Azioni"
 msgstr ""
 
@@ -694,65 +694,75 @@ msgstr ""
 msgid "Chiudi e archivia investimento"
 msgstr ""
 
-#: templates/analytics_investimenti.html:267
+#: templates/analytics_investimenti.html:264
+msgid ""
+"Sei sicuro di voler eliminare questo asset? Verranno eliminate anche "
+"tutte le sue rilevazioni storiche."
+msgstr ""
+
+#: templates/analytics_investimenti.html:269
+msgid "Elimina asset"
+msgstr ""
+
+#: templates/analytics_investimenti.html:282
 msgid ""
 "Nessun investimento attivo. Aggiungine uno qui sopra per\n"
 "      iniziare!"
 msgstr ""
 
-#: templates/analytics_investimenti.html:280
+#: templates/analytics_investimenti.html:295
 msgid "Archivio Investimenti Chiusi (Storico)"
 msgstr ""
 
-#: templates/analytics_investimenti.html:290
+#: templates/analytics_investimenti.html:305
 msgid "Capitale Iniziale"
 msgstr ""
 
-#: templates/analytics_investimenti.html:291
+#: templates/analytics_investimenti.html:306
 msgid "Valore Finale"
 msgstr ""
 
-#: templates/analytics_investimenti.html:292
+#: templates/analytics_investimenti.html:307
 msgid "Risultato Finale"
 msgstr ""
 
-#: templates/analytics_investimenti.html:314
+#: templates/analytics_investimenti.html:329
 msgid "Vedi grafico storico"
 msgstr ""
 
-#: templates/analytics_investimenti.html:322
+#: templates/analytics_investimenti.html:337
 msgid "Vuoi riaprire questo investimento e rimetterlo tra gli attivi?"
 msgstr ""
 
-#: templates/analytics_investimenti.html:327
+#: templates/analytics_investimenti.html:342
 msgid "Riapri investimento"
 msgstr ""
 
-#: templates/analytics_investimenti.html:353
+#: templates/analytics_investimenti.html:368
 msgid "Andamento Storico Portafoglio"
 msgstr ""
 
-#: templates/analytics_investimenti.html:370
+#: templates/analytics_investimenti.html:385
 msgid "Storico Rilevazioni Mese"
 msgstr ""
 
-#: templates/analytics_investimenti.html:386
+#: templates/analytics_investimenti.html:401
 msgid "Asset"
 msgstr ""
 
-#: templates/analytics_investimenti.html:387
+#: templates/analytics_investimenti.html:402
 msgid "Valore"
 msgstr ""
 
-#: templates/analytics_investimenti.html:412
+#: templates/analytics_investimenti.html:427
 msgid "Sicuro di voler eliminare questa rilevazione?"
 msgstr ""
 
-#: templates/analytics_investimenti.html:418
+#: templates/analytics_investimenti.html:433
 msgid "Elimina"
 msgstr ""
 
-#: templates/analytics_investimenti.html:428
+#: templates/analytics_investimenti.html:443
 msgid "Nessuna rilevazione salvata finora."
 msgstr ""
 
@@ -1262,7 +1272,7 @@ msgstr ""
 msgid "Titoli:"
 msgstr ""
 
-#: templates/index.html:74 templates/index.html:206
+#: templates/index.html:74 templates/index.html:207
 msgid "Pensione:"
 msgstr ""
 
@@ -1271,56 +1281,56 @@ msgstr ""
 msgid "Net Worth Totale (%(simbolo)s):"
 msgstr ""
 
-#: templates/index.html:99
+#: templates/index.html:100
 msgid "Ripartizione del tuo Capitale"
 msgstr ""
 
-#: templates/index.html:108
+#: templates/index.html:109
 msgid "I controvalori in BTC/SATS sono calcolati"
 msgstr ""
 
-#: templates/index.html:108
+#: templates/index.html:109
 msgid "in base al prezzo attuale di mercato."
 msgstr ""
 
-#: templates/index.html:123
+#: templates/index.html:124
 msgid "TRACKER ₿itcoin on-chain🔗"
 msgstr ""
 
-#: templates/index.html:129 templates/index.html:157 templates/index.html:212
+#: templates/index.html:130 templates/index.html:158 templates/index.html:213
 msgid "Analisi"
 msgstr ""
 
-#: templates/index.html:140 templates/index.html:168
+#: templates/index.html:141 templates/index.html:169
 msgid "Saldo:"
 msgstr ""
 
-#: templates/index.html:151
+#: templates/index.html:152
 msgid "TRACKER Lightning Network⚡️"
 msgstr ""
 
-#: templates/index.html:181
+#: templates/index.html:182
 #, python-format
 msgid "TRACKER %(simbolo)s"
 msgstr ""
 
-#: templates/index.html:188
+#: templates/index.html:189
 msgid "Banca:"
 msgstr ""
 
-#: templates/index.html:194
+#: templates/index.html:195
 msgid "Contanti:"
 msgstr ""
 
-#: templates/index.html:200
+#: templates/index.html:201
 msgid "Investimenti:"
 msgstr ""
 
-#: templates/index.html:219
+#: templates/index.html:220
 msgid "Saldo"
 msgstr ""
 
-#: templates/index.html:226
+#: templates/index.html:227
 msgid "Importa CSV Banca"
 msgstr ""
 
