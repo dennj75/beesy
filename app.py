@@ -2187,12 +2187,17 @@ def analytics_investimenti():
     except Exception:
         tutti_i_dati = []
 
-    giorni_dict = {}
+    rilevazioni_per_giorno = {}
     storico_singoli = {}
+    stato_asset_mappa = {}
 
     for row in tutti_i_dati:
         giorno = row['giorno']
-        a_id = str(row['asset_id'])
+        asset_id_num = row['asset_id']
+        a_id = str(asset_id_num)
+        stato_asset = (row['stato'] or 'ATTIVO').upper()
+        stato_asset_mappa[asset_id_num] = stato_asset
+
         tasso_row = ottieni_tasso_asset(row['valuta_asset'])
         val_convertito = float(row['valore_rilevato'] or 0) * tasso_row
 
@@ -2205,14 +2210,20 @@ def analytics_investimenti():
         storico_singoli[a_id]['date'].append(giorno)
         storico_singoli[a_id]['valori'].append(round(val_convertito, 2))
 
-        if (row['stato'] or 'ATTIVO').upper() == 'ATTIVO':
-            if giorno not in giorni_dict:
-                giorni_dict[giorno] = {}
-            giorni_dict[giorno][row['asset_id']] = val_convertito
+        if stato_asset == 'ATTIVO':
+            if giorno not in rilevazioni_per_giorno:
+                rilevazioni_per_giorno[giorno] = {}
+            rilevazioni_per_giorno[giorno][asset_id_num] = val_convertito
 
+    ultimo_valore_attivo = {}
     dati_grafico_fiat = []
-    for giorno in sorted(giorni_dict.keys()):
-        totale_giorno = sum(giorni_dict[giorno].values())
+
+    for giorno in sorted(rilevazioni_per_giorno.keys()):
+        for asset_id_num, val_conv in rilevazioni_per_giorno[giorno].items():
+            if stato_asset_mappa.get(asset_id_num) == 'ATTIVO':
+                ultimo_valore_attivo[asset_id_num] = val_conv
+
+        totale_giorno = sum(ultimo_valore_attivo.values())
         dati_grafico_fiat.append({'giorno': giorno, 'totale': totale_giorno})
 
     date_fiat = [str(r['giorno']) for r in dati_grafico_fiat]
@@ -2382,12 +2393,22 @@ def add_asset():
     if nome and investito and attuale:
         conn = get_db_connection()
         cursor = conn.cursor()
+        val_investito = float(investito)
+        val_attuale = float(attuale)
+
         cursor.execute('''
             INSERT INTO assets_watch (
                 user_id, nome_asset, capitale_investito, valore_attuale, valuta
             )
             VALUES (?, ?, ?, ?, ?)
-        ''', (current_user.id, nome, float(investito), float(attuale), user_currency))
+        ''', (current_user.id, nome, val_investito, val_attuale, user_currency))
+
+        nuovo_asset_id = cursor.lastrowid
+        cursor.execute('''
+            INSERT INTO assets_history (asset_id, valore_rilevato)
+            VALUES (?, ?)
+        ''', (nuovo_asset_id, val_attuale))
+
         conn.commit()
         conn.close()
 
