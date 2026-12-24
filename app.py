@@ -1864,7 +1864,58 @@ def analytics(tipo):
                 tot_entrate += abs(sats)
             else:
                 tot_spese += abs(sats)
+    date_andamento = []
+    valori_andamento = []
 
+    if tipo == 'LIGHTNING':
+        from db.db_utils import get_transazioni_con_saldo_lightning
+        tx_ln = list(get_transazioni_con_saldo_lightning(
+            current_user.id)[0] or [])
+        tx_ln.sort(key=lambda x: str(x.get('data', '')))
+
+        cumulato_sats = 0
+        serie_giorno = {}
+        for tx in tx_ln:
+            data_tx = str(tx.get('data', ''))[:10]
+            sats = int(tx.get('satoshi', 0) or 0)
+            cumulato_sats += sats
+            if data_tx:
+                serie_giorno[data_tx] = cumulato_sats
+
+        for giorno in sorted(serie_giorno.keys()):
+            if mese_selezionato and not giorno.startswith(mese_selezionato):
+                continue
+            if anno_selezionato and not giorno.startswith(str(anno_selezionato)):
+                continue
+            date_andamento.append(giorno)
+            valori_andamento.append(serie_giorno[giorno])
+
+    elif tipo == 'ONCHAIN':
+        from db.db_utils import get_transazioni_con_saldo_onchain
+        tx_btc = list(get_transazioni_con_saldo_onchain(
+            current_user.id)[0] or [])
+        tx_btc.sort(key=lambda x: str(x.get('data', '')))
+
+        cumulato_btc = 0.0
+        serie_giorno = {}
+        for tx in tx_btc:
+            data_tx = str(tx.get('data', ''))[:10]
+            importo = float(tx.get('importo_btc', 0) or 0)
+            fee = abs(float(tx.get('fee', 0) or 0))
+            categoria = str(tx.get('categoria', '') or '').strip().lower()
+            cumulato_btc += importo
+            if categoria != 'entrate' and importo < 0:
+                cumulato_btc -= fee
+            if data_tx:
+                serie_giorno[data_tx] = round(cumulato_btc, 8)
+
+        for giorno in sorted(serie_giorno.keys()):
+            if mese_selezionato and not giorno.startswith(mese_selezionato):
+                continue
+            if anno_selezionato and not giorno.startswith(str(anno_selezionato)):
+                continue
+            date_andamento.append(giorno)
+            valori_andamento.append(serie_giorno[giorno])
     # 6. Bilancio finale e Savings Rate
     delta = tot_entrate - tot_spese
     saving_rate = (delta / tot_entrate * 100.0) if tot_entrate > 0 else 0.0
@@ -1888,7 +1939,9 @@ def analytics(tipo):
                            tot_spese=tot_spese,
                            delta=delta,
                            savings_rate=saving_rate,
-                           simbolo_valuta=simbolo_valuta
+                           simbolo_valuta=simbolo_valuta,
+                           date_andamento=date_andamento,
+                           valori_andamento=valori_andamento
                            )
 
 

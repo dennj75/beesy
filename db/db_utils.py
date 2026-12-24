@@ -1341,7 +1341,7 @@ def get_spese_per_categoria_filtrate(user_id, tipo_conto, mese=None, anno=None, 
     elif tipo_conto == 'ONCHAIN':
         valori_spese = [round(r[1], 8) if r[1] else 0.0 for r in righe]
     else:
-        valori_spese = [round(r[1], 2) if r[1] else 0.0 for r in righe]
+        valori_spese = [round(abs(float(r[1] or 0)), 2) for r in righe]
 
     return labels_spese, valori_spese
 
@@ -1398,8 +1398,12 @@ def get_entrate_per_sottocategoria(user_id, tipo_conto, mese=None, anno=None, co
     conn.close()
 
     labels_entrate = [r[0] if r[0] else "Generale" for r in righe]
-    valori_entrate = [round(r[1], 8) if tipo_conto ==
-                      'ONCHAIN' else round(r[1], 2) for r in righe]
+    if tipo_conto == 'LIGHTNING':
+        valori_entrate = [int(r[1]) if r[1] else 0 for r in righe]
+    elif tipo_conto == 'ONCHAIN':
+        valori_entrate = [round(r[1], 8) if r[1] else 0.0 for r in righe]
+    else:
+        valori_entrate = [round(r[1], 2) if r[1] else 0.0 for r in righe]
 
     return labels_entrate, valori_entrate
 

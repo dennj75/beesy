@@ -253,7 +253,7 @@
     class="card shadow p-4 mb-5 pb-4"
     style="background-color: #1a1a1a !important; border: 1px solid #333"
   >
-    <div class="card-body">
+    <div class="card-body" style="min-height: 300px">
       {% if labels_entrate %}
       <canvas id="chartEntrate"></canvas>
       {% else %}
@@ -263,7 +263,28 @@
       {% endif %}
     </div>
   </div>
+
+  <!-- ANDAMENTO STORICO (LINE CHART) -->
+  {% if tipo != 'EURO' %}
+  <h2 class="text-center mb-4" style="color: #3498db">
+    {{ _('Andamento Storico') }}
+  </h2>
+  <div class="card shadow p-4 mb-5 pb-4" style="background-color: #1a1a1a !important; border: 1px solid #333">
+    <div class="card-body" style="min-height: 300px">
+      {% if date_andamento and valori_andamento %}
+      <canvas id="chartAndamento"></canvas>
+      {% else %}
+      <p class="text-center" style="color: #888; padding: 50px">
+        📭 {{ _('Nessun dato storico disponibile.') }}
+      </p>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+    </div>
+  </div>
 </div>
+
 
 <!-- =========================================================
      MODAL DRILL-DOWN ANALYTICS
@@ -430,6 +451,35 @@
                           const categoriaDb = labelsEntrateOriginali[index];
                           apriDrillDown(categoriaDb, 'entrate', annoFiltroCorrente, meseFiltroCorrente);
                       }
+                  }
+              }
+          });
+      }
+      {% endif %}
+      // --- GRAFICO ANDAMENTO STORICO ---
+      {% if tipo != 'EURO' and date_andamento and valori_andamento %}
+      const canvasAndamento = document.getElementById('chartAndamento');
+      if (canvasAndamento) {
+          new Chart(canvasAndamento.getContext('2d'), {
+              type: 'line',
+              data: {
+                  labels: {{ date_andamento | tojson }},
+                  datasets: [{
+                      label: "{{ _('Saldo Progressivo') }}",
+                      data: {{ valori_andamento | tojson }},
+                      borderColor: '#3498db',
+                      backgroundColor: 'rgba(52, 152, 219, 0.15)',
+                      fill: true,
+                      tension: 0.2
+                  }]
+              },
+              options: {
+                  responsive: true,
+                  maintainAspectRatio: false,
+                  plugins: { legend: { display: false } },
+                  scales: {
+                      x: { ticks: { color: '#888' }, grid: { color: '#333' } },
+                      y: { ticks: { color: '#eee' }, grid: { color: '#333' } }
                   }
               }
           });

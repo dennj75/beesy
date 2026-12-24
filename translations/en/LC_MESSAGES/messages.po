@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-13 18:20+0100\n"
-"PO-Revision-Date: 2026-12-13 18:23+0100\n"
+"POT-Creation-Date: 2026-12-24 19:34+0100\n"
+"PO-Revision-Date: 2026-12-24 19:43+0100\n"
 "Last-Translator: \n"
 "Language-Team: en <LL@li.org>\n"
 "Language: en\n"
@@ -355,37 +355,37 @@ msgstr "On-chain"
 msgid "Importo non valido"
 msgstr "Invalid amount"
 
-#: app.py:1873
+#: app.py:1924
 #, python-format
 msgid "Statistiche %(simbolo)s"
 msgstr "Statistics %(simbolo)s"
 
-#: app.py:1874
+#: app.py:1925
 msgid "Statistiche Lightning (⚡)"
 msgstr "Statistics Lightning (⚡️)"
 
-#: app.py:1875
+#: app.py:1926
 msgid "Statistiche On-chain (₿)"
 msgstr "Statistics On-chain (₿)"
 
-#: app.py:1884 templates/analytics.html:1 templates/base.html:220
+#: app.py:1935 templates/analytics.html:1 templates/base.html:220
 #: templates/base.html:232 templates/base.html:247
 msgid "Statistiche"
 msgstr "Statistics"
 
-#: app.py:1972 templates/analytics_banca.html:1
+#: app.py:2025 templates/analytics_banca.html:1
 msgid "Statistiche Conto Banca"
 msgstr "Bank Account Statistics"
 
-#: app.py:2064 templates/analytics_contanti.html:1
+#: app.py:2117 templates/analytics_contanti.html:1
 msgid "Statistiche Contante"
 msgstr "Cash Statistics"
 
-#: app.py:2238
+#: app.py:2302
 msgid "Statistiche & Gestione Investimenti"
 msgstr "Statistics & Investment Management"
 
-#: app.py:2349
+#: app.py:2413
 msgid "Statistiche Fondo Pensione"
 msgstr "Pension Fund Statistics"
 
@@ -478,32 +478,40 @@ msgstr "Revenue Analysis"
 msgid "Nessuna entrata registrata."
 msgstr "No entries recorded."
 
-#: templates/analytics.html:281 templates/analytics.html:302
+#: templates/analytics.html:270
+msgid "Andamento Storico"
+msgstr "Historical Trend"
+
+#: templates/analytics.html:278
+msgid "Nessun dato storico disponibile."
+msgstr "No historical data available."
+
+#: templates/analytics.html:302 templates/analytics.html:323
 #: templates/analytics_banca.html:310 templates/analytics_banca.html:327
 #: templates/analytics_contanti.html:228 templates/analytics_contanti.html:245
 #: templates/analytics_pensione.html:250 templates/analytics_pensione.html:362
 msgid "Dettaglio Categoria:"
 msgstr "Category Details:"
 
-#: templates/analytics.html:282 templates/analytics_banca.html:311
+#: templates/analytics.html:303 templates/analytics_banca.html:311
 #: templates/analytics_contanti.html:229 templates/analytics_pensione.html:264
 #: templates/analytics_pensione.html:365
 msgid "Caricamento in corso..."
 msgstr "Loading..."
 
-#: templates/analytics.html:283 templates/analytics_banca.html:312
+#: templates/analytics.html:304 templates/analytics_banca.html:312
 msgid "Transazioni Fiat"
 msgstr "Fiat Transactions"
 
-#: templates/analytics.html:284
+#: templates/analytics.html:305
 msgid "⚡ Transazioni Lightning Network"
 msgstr "Lightning Transactions (⚡️)"
 
-#: templates/analytics.html:285
+#: templates/analytics.html:306
 msgid "🔗 Transazioni Bitcoin On-Chain"
 msgstr "On-chain Bitcoin transactions🔗"
 
-#: templates/analytics.html:286 templates/analytics_banca.html:313
+#: templates/analytics.html:307 templates/analytics_banca.html:313
 #: templates/analytics_contanti.html:231 templates/analytics_investimenti.html:400
 #: templates/analytics_pensione.html:389 templates/importa_anteprima.html:14
 #: templates/modifica_transazione_onchain.html:8 templates/transazioni.html:233
@@ -511,7 +519,7 @@ msgstr "On-chain Bitcoin transactions🔗"
 msgid "Data"
 msgstr "Date"
 
-#: templates/analytics.html:287 templates/analytics_banca.html:314
+#: templates/analytics.html:308 templates/analytics_banca.html:314
 #: templates/analytics_contanti.html:232 templates/analytics_pensione.html:389
 #: templates/importa_anteprima.html:15
 #: templates/modifica_transazione_onchain.html:14 templates/transazioni.html:234
@@ -519,30 +527,30 @@ msgstr "Date"
 msgid "Descrizione"
 msgstr "Description"
 
-#: templates/analytics.html:288 templates/analytics_banca.html:315
+#: templates/analytics.html:309 templates/analytics_banca.html:315
 #: templates/analytics_contanti.html:233 templates/analytics_pensione.html:389
 msgid "Importo"
 msgstr "Amount"
 
-#: templates/analytics.html:289 templates/transazioni_lightning.html:182
+#: templates/analytics.html:310 templates/transazioni_lightning.html:182
 msgid "Satoshi"
 msgstr "Satoshi"
 
-#: templates/analytics.html:290
+#: templates/analytics.html:311
 msgid "BTC"
 msgstr "BTC"
 
-#: templates/analytics.html:291 templates/analytics_banca.html:316
+#: templates/analytics.html:312 templates/analytics_banca.html:316
 #: templates/analytics_contanti.html:234
 msgid "Nessuna transazione trovata per questa categoria nel periodo selezionato."
 msgstr "No transactions found for this category in the selected period."
 
-#: templates/analytics.html:292 templates/analytics_banca.html:317
+#: templates/analytics.html:313 templates/analytics_banca.html:317
 #: templates/analytics_contanti.html:235
 msgid "Si è verificato un errore durante il caricamento dei dati."
 msgstr "An error occurred while loading data."
 
-#: templates/analytics.html:309 templates/analytics.html:319
+#: templates/analytics.html:330 templates/analytics.html:340
 #: templates/analytics_banca.html:334 templates/analytics_banca.html:344
 #: templates/analytics_contanti.html:252 templates/analytics_contanti.html:262
 #: templates/analytics_investimenti.html:477
@@ -551,10 +559,14 @@ msgstr "An error occurred while loading data."
 msgid "Chiudi"
 msgstr "Close"
 
-#: templates/analytics.html:372 templates/analytics_banca.html:393
+#: templates/analytics.html:393 templates/analytics_banca.html:393
 #: templates/analytics_contanti.html:310
 msgid "Totale Speso"
 msgstr "Total Spent"
+
+#: templates/analytics.html:468
+msgid "Saldo Progressivo"
+msgstr "Running Balance"
 
 #: templates/analytics_banca.html:18
 msgid "Patrimonio Attuale sul Conto Banca"
