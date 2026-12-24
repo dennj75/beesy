@@ -1865,7 +1865,7 @@ def analytics(tipo):
             else:
                 tot_spese += abs(sats)
     date_andamento = []
-    valori_andamento = []
+    valori_andamento_raw = []
 
     if tipo == 'LIGHTNING':
         from db.db_utils import get_transazioni_con_saldo_lightning
@@ -1888,7 +1888,7 @@ def analytics(tipo):
             if anno_selezionato and not giorno.startswith(str(anno_selezionato)):
                 continue
             date_andamento.append(giorno)
-            valori_andamento.append(serie_giorno[giorno])
+            valori_andamento_raw.append(serie_giorno[giorno])
 
     elif tipo == 'ONCHAIN':
         from db.db_utils import get_transazioni_con_saldo_onchain
@@ -1915,7 +1915,48 @@ def analytics(tipo):
             if anno_selezionato and not giorno.startswith(str(anno_selezionato)):
                 continue
             date_andamento.append(giorno)
-            valori_andamento.append(serie_giorno[giorno])
+            valori_andamento_raw.append(serie_giorno[giorno])
+
+    # Conversione in valuta utente (EUR -> user_currency) con storico BTC
+    valori_andamento = []
+    if tipo in ('LIGHTNING', 'ONCHAIN') and date_andamento:
+        from utils.crypto import ottieni_valore_btc_eur
+
+        cache_eur = {}
+        ultimo_prezzo_eur = None
+
+        for giorno, raw_val in zip(date_andamento, valori_andamento_raw):
+            giorno_key = str(giorno)[:10]
+            if giorno_key not in cache_eur:
+                prezzo = None
+                try:
+                    prezzo = ottieni_valore_btc_eur(giorno_key)
+                except Exception:
+                    prezzo = None
+
+                if prezzo and float(prezzo) > 0:
+                    prezzo = float(prezzo)
+                    cache_eur[giorno_key] = prezzo
+                    ultimo_prezzo_eur = prezzo
+                elif ultimo_prezzo_eur is not None:
+                    cache_eur[giorno_key] = ultimo_prezzo_eur
+                else:
+                    cache_eur[giorno_key] = 0.0
+
+            prezzo_giorno_eur = cache_eur[giorno_key]
+            btc_val = (float(raw_val) /
+                       100_000_000.0) if tipo == 'LIGHTNING' else float(raw_val)
+            valore_eur = btc_val * prezzo_giorno_eur
+
+            if user_currency == 'EUR':
+                valore_fiat = valore_eur
+            else:
+                tasso_giorno = get_exchange_rate(
+                    'EUR', user_currency, date_str=giorno_key)
+                valore_fiat = valore_eur * float(tasso_giorno or 1.0)
+
+            valori_andamento.append(round(valore_fiat, 2))
+
     # 6. Bilancio finale e Savings Rate
     delta = tot_entrate - tot_spese
     saving_rate = (delta / tot_entrate * 100.0) if tot_entrate > 0 else 0.0
@@ -1941,7 +1982,9 @@ def analytics(tipo):
                            savings_rate=saving_rate,
                            simbolo_valuta=simbolo_valuta,
                            date_andamento=date_andamento,
-                           valori_andamento=valori_andamento
+                           valori_andamento=valori_andamento,
+                           simbolo_andamento=simbolo_valuta,
+                           valuta_andamento=user_currency
                            )
 
 

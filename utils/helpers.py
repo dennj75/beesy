@@ -105,3 +105,26 @@ def get_exchange_rate(from_currency, to_currency, date_str=None):
         return _LAST_VALID_RATES[(from_currency, to_currency)]
 
     return 1.0
+
+
+def get_exchange_rates_map(from_currency, to_currency, dates):
+    """Restituisce { 'YYYY-MM-DD': rate } usando la cache di get_exchange_rate."""
+    if not from_currency or not to_currency or from_currency.upper() == to_currency.upper():
+        return {str(d)[:10]: 1.0 for d in dates}
+
+    rates_map = {}
+    fallback_rate = get_exchange_rate(from_currency, to_currency)
+
+    for d in dates:
+        day = str(d)[:10]
+        if day in rates_map:
+            continue
+        # Se è già in cache storica, prendilo; altrimenti usa il fallback per non bloccare la pagina
+        cache_key = (from_currency.upper().strip(),
+                     to_currency.upper().strip(), day)
+        if cache_key in _EXCHANGE_RATE_CACHE:
+            rates_map[day] = _EXCHANGE_RATE_CACHE[cache_key][0]
+        else:
+            rates_map[day] = fallback_rate
+
+    return rates_map

@@ -29,13 +29,14 @@ def _carica_storico_btc_eur():
     # "prices" → lista di [timestamp_ms, valore_eur]
     _storico_btc = dati.get("prices", [])
 
+
 def aggiorna_prezzo_bitcoin():
     try:
         # 1. Chiediamo il prezzo a CoinGecko
         url = "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=eur"
         response = requests.get(url)
         data = response.json()
-        
+
         prezzo_eur = data['bitcoin']['eur']
         data_attuale = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
@@ -48,12 +49,13 @@ def aggiorna_prezzo_bitcoin():
         )
         conn.commit()
         conn.close()
-        
+
         print(f"✅ Prezzo aggiornato: {prezzo_eur} €")
         return prezzo_eur
     except Exception as e:
         print(f"❌ Errore aggiornamento prezzo: {e}")
         return None
+
 
 def ottieni_valore_btc_eur(data: str) -> Optional[float]:
     """Cerca il prezzo nel DB locale. Se manca, lo scarica e lo salva."""
@@ -99,8 +101,7 @@ def ottieni_valore_btc_eur(data: str) -> Optional[float]:
     except Exception as e:
         print(f"🔥 Errore recupero/salvataggio BTC per {data}: {e}")
         conn.close()
-        # <-- AGGIUNGI QUESTO
-        print(f"DEBUG: Errore API Status: {response.status_code}")
+
         return None
 
 
@@ -111,4 +112,3 @@ def euro_to_btc(importo, valore_btc_eur):
         return round(float(importo) / float(valore_btc_eur), 8)
     except (ValueError, ZeroDivisionError, TypeError):
         return None
-
