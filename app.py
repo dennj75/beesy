@@ -425,8 +425,14 @@ def home():
 
     # 6. Valore ATTUALE LIVE dei wallet crypto nella valuta dell'utente
     # Per On-chain: usiamo la somma esatta dei controvalori live delle transazioni (allineato al 100% con la tabella)
-    valore_attuale_onchain = sum(float(
-        t.get('importo_btc', 0) or 0) * prezzo_attuale_btc_utente for t in dati_onchain)
+    valore_attuale_onchain = sum(
+        (
+            (float(t.get('importo_btc', 0) or 0) - abs(float(t.get('fee', 0) or 0)))
+            if float(t.get('importo_btc', 0) or 0) >= 0
+            else float(t.get('importo_btc', 0) or 0)
+        ) * prezzo_attuale_btc_utente
+        for t in dati_onchain
+    )
 
     # Per Lightning: calcolo basato sui Satoshi totali
     valore_attuale_lightning = (
@@ -1439,6 +1445,8 @@ def transazioni_onchain():
     # Ciclo di calcolo per ogni transazione
     for t in dati_onchain:
         importo_t = float(t.get('importo_btc', 0) or 0)
+        fee_t = abs(float(t.get('fee', 0) or 0))
+        importo_netto_t = (importo_t - fee_t) if importo_t >= 0 else importo_t
 
         # Valori base salvati in EUR nel DB
         storico_eur = float(t.get('controvalore_eur', 0) or 0)
@@ -1448,8 +1456,8 @@ def transazioni_onchain():
         t['controvalore_storico'] = storico_eur * tasso_fiat
         t['valore_btc_fiat'] = unitario_eur * tasso_fiat
 
-        # Controvalore LIVE della singola transazione
-        t['controvalore_live'] = importo_t * prezzo_btc_live
+        # Controvalore LIVE netto della singola transazione
+        t['controvalore_live'] = importo_netto_t * prezzo_btc_live
 
     # 🔹 TOTALE CONTROVALORE: Somma esatta dei controvalori live di tutte le righe della tabella
     totale_controvalore = sum(float(t.get('controvalore_live', 0))
