@@ -768,6 +768,8 @@ def modifica_transazione_eur(id_transazione):
             return redirect(url_for('transazioni'))
 
         data = request.form['data']
+        data_competenza = (request.form.get(
+            'data_competenza') or '').strip() or None
         descrizione = request.form['descrizione']
         categoria = request.form['categoria']
         sottocategoria = request.form['sottocategoria']
@@ -829,11 +831,11 @@ def modifica_transazione_eur(id_transazione):
             # 2. Aggiornamento della transazione PRINCIPALE
             cursor.execute("""
                 UPDATE transazioni
-                SET data=?, descrizione=?, categoria=?, sottocategoria=?,
+                SET data=?, data_competenza=?, descrizione=?, categoria=?, sottocategoria=?,
                     importo=?, conto=?, note=?, valore_btc_eur=?, controvalore_btc=?,
                     valuta=?, importo_valuta_base=?, tasso_cambio=?
                 WHERE id=? AND user_id=?
-            """, (data, descrizione, categoria, sottocategoria,
+            """, (data, data_competenza, descrizione, categoria, sottocategoria,
                   importo, conto, note, valore_btc_eur, controvalore_btc,
                   valuta, importo_valuta_base, tasso_cambio,
                   id_transazione, current_user.id))
@@ -878,7 +880,9 @@ def modifica_transazione_eur(id_transazione):
 
     # --- SE L'UTENTE ENTRA NELLA PAGINA (GET) ---
     transazione_dict = {
-        "id": t["id"], "data": t["data"], "descrizione": t["descrizione"],
+        "id": t["id"], "data": t["data"],
+        "data_competenza": t.get("data_competenza") or "",
+        "descrizione": t["descrizione"],
         "categoria": t["categoria"], "sottocategoria": t["sottocategoria"],
         "importo": abs(t["importo"]),
         "conto": t["conto"], "note": t.get("note", ""),
@@ -2776,6 +2780,8 @@ def conferma_importazione():
             categoria = form_data.get(f'cat_{i}')
             sottocategoria = form_data.get(f'sub_{i}')
             controvalore_btc = float(form_data.get(f'btc_{i}'))
+            data_competenza = (form_data.get(
+                f'comp_{i}') or '').strip() or None
 
             # --- SCUDO ANTI-DUPLICATO CORAZZATO ---
             # Sostituisce il vecchio blocco per intercettare i giroconti automatici
@@ -2820,7 +2826,8 @@ def conferma_importazione():
                 importo=importo,
                 conto=conto_selezionato,  # <-- QUI! Dinamico (BANCA o BLINK)
                 controvalore_btc=controvalore_btc,
-                valore_btc_eur=valore_spot
+                valore_btc_eur=valore_spot,
+                data_competenza=data_competenza
             )
 
             # Riapriamo subito la connessione per la prossima riga del ciclo o per i mapping
@@ -2983,15 +2990,26 @@ def api_drill_down():
         condizione_cat = "(categoria = ? OR (sottocategoria = ? AND sottocategoria IS NOT NULL AND sottocategoria != ''))"
         params_base = [current_user.id, categoria, categoria]
 
-    # Filtro temporale comune
-    filtro_tempo = ""
-    params_tempo = []
+    # Filtro temporale separato: EURO usa data_competenza se valorizzata, crypto restano su data
+    filtro_tempo_fiat = ""
+    params_tempo_fiat = []
+    col_data_fiat = "COALESCE(NULLIF(TRIM(data_competenza), ''), data)"
+
     if mese:
-        filtro_tempo = "AND SUBSTR(data, 1, 7) = ?"
-        params_tempo.append(mese)
+        filtro_tempo_fiat = f"AND SUBSTR({col_data_fiat}, 1, 7) = ?"
+        params_tempo_fiat.append(mese)
     elif anno:
-        filtro_tempo = "AND SUBSTR(data, 1, 4) = ?"
-        params_tempo.append(anno)
+        filtro_tempo_fiat = f"AND SUBSTR({col_data_fiat}, 1, 4) = ?"
+        params_tempo_fiat.append(anno)
+
+    filtro_tempo_crypto = ""
+    params_tempo_crypto = []
+    if mese:
+        filtro_tempo_crypto = "AND SUBSTR(data, 1, 7) = ?"
+        params_tempo_crypto.append(mese)
+    elif anno:
+        filtro_tempo_crypto = "AND SUBSTR(data, 1, 4) = ?"
+        params_tempo_crypto.append(anno)
 
     lista_euro_convertite = []
     ln_rows = []
@@ -3008,13 +3026,15 @@ def api_drill_down():
             where_fiat.append("conto = ?")
             params_fiat.append(conto)
 
-        params_fiat.extend(params_tempo)
+        if filtro_tempo_fiat:
+            where_fiat.append(filtro_tempo_fiat.replace("AND ", "", 1))
+            params_fiat.extend(params_tempo_fiat)
 
         query_fiat = f"""
-            SELECT data, descrizione, importo, valuta
+            SELECT data, data_competenza, descrizione, importo, valuta
             FROM transazioni
-            WHERE {" AND ".join(where_fiat)} {filtro_tempo} {filtro_segno_fiat}
-            ORDER BY data DESC
+            WHERE {" AND ".join(where_fiat)} {filtro_segno_fiat}
+            ORDER BY {col_data_fiat} DESC, data DESC
         """
         cursor.execute(query_fiat, tuple(params_fiat))
         euro_rows = cursor.fetchall()
@@ -3032,9 +3052,15 @@ def api_drill_down():
             else:
                 importo_convertito = importo_originale
 
+            data_comp = r['data_competenza'] if 'data_competenza' in r.keys(
+            ) else None
+            desc_mostrata = r['descrizione']
+            if data_comp:
+                desc_mostrata = f"{desc_mostrata} (comp. {data_comp})"
+
             lista_euro_convertite.append({
                 'data': str(r['data']),
-                'descrizione': r['descrizione'],
+                'descrizione': desc_mostrata,
                 'importo': round(importo_convertito, 2)
             })
 
@@ -3043,12 +3069,12 @@ def api_drill_down():
         filtro_segno_ln = "AND satoshi > 0" if tipo_movimento == 'entrate' else (
             "AND satoshi < 0" if tipo_movimento == 'spese' else "")
         where_ln = ["user_id = ?", condizione_cat]
-        params_ln = list(params_base) + params_tempo
+        params_ln = list(params_base) + params_tempo_crypto
 
         query_ln = f"""
             SELECT data, descrizione, satoshi
             FROM transazioni_lightning
-            WHERE {" AND ".join(where_ln)} {filtro_tempo} {filtro_segno_ln}
+            WHERE {" AND ".join(where_ln)} {filtro_segno_ln}
             ORDER BY data DESC
         """
         cursor.execute(query_ln, tuple(params_ln))
@@ -3059,12 +3085,12 @@ def api_drill_down():
         filtro_segno_btc = "AND importo_btc > 0" if tipo_movimento == 'entrate' else (
             "AND importo_btc < 0" if tipo_movimento == 'spese' else "")
         where_btc = ["user_id = ?", condizione_cat]
-        params_btc = list(params_base) + params_tempo
+        params_btc = list(params_base) + params_tempo_crypto
 
         query_btc = f"""
             SELECT data, descrizione, importo_btc
             FROM transazioni_onchain
-            WHERE {" AND ".join(where_btc)} {filtro_tempo} {filtro_segno_btc}
+            WHERE {" AND ".join(where_btc)} {filtro_segno_btc}
             ORDER BY data DESC
         """
         cursor.execute(query_btc, tuple(params_btc))

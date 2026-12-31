@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 19:34+0100\n"
-"PO-Revision-Date: 2026-12-24 19:48+0100\n"
+"POT-Creation-Date: 2026-12-31 16:12+0100\n"
+"PO-Revision-Date: 2026-12-31 16:18+0100\n"
 "Last-Translator: \n"
 "Language-Team: zh <LL@li.org>\n"
 "Language: zh\n"
@@ -55,7 +55,7 @@ msgstr "领取在线游戏"
 msgid "Plusvalenze Investimenti"
 msgstr "资本利得投资"
 
-#: app.py:113 templates/importa_anteprima.html:82
+#: app.py:113 templates/importa_anteprima.html:89
 msgid "Altro"
 msgstr "其他"
 
@@ -335,57 +335,57 @@ msgstr "紧急情况"
 msgid "Sostituzione tech"
 msgstr "技术更换"
 
-#: app.py:447
+#: app.py:453
 msgid "Disponibilità (Banca/Contanti)"
 msgstr "可用性（银行/现金）"
 
-#: app.py:448
+#: app.py:454
 msgid "Investimenti/Pensione"
 msgstr "投资/养老金"
 
-#: app.py:449
+#: app.py:455
 msgid "Lightning"
 msgstr "闪电"
 
-#: app.py:450
+#: app.py:456
 msgid "On-chain"
 msgstr "链上"
 
-#: app.py:577
+#: app.py:583
 msgid "Importo non valido"
 msgstr "无效金额"
 
-#: app.py:1924
+#: app.py:1977
 #, python-format
 msgid "Statistiche %(simbolo)s"
 msgstr "统计 %(simbolo)s"
 
-#: app.py:1925
+#: app.py:1978
 msgid "Statistiche Lightning (⚡)"
 msgstr "闪电统计数据（⚡）"
 
-#: app.py:1926
+#: app.py:1979
 msgid "Statistiche On-chain (₿)"
 msgstr "链上统计数据（₿）"
 
-#: app.py:1935 templates/analytics.html:1 templates/base.html:220
+#: app.py:1988 templates/analytics.html:1 templates/base.html:220
 #: templates/base.html:232 templates/base.html:247
 msgid "Statistiche"
 msgstr "统计数据"
 
-#: app.py:2025 templates/analytics_banca.html:1
+#: app.py:2080 templates/analytics_banca.html:1
 msgid "Statistiche Conto Banca"
 msgstr "银行账户统计数据"
 
-#: app.py:2117 templates/analytics_contanti.html:1
+#: app.py:2172 templates/analytics_contanti.html:1
 msgid "Statistiche Contante"
 msgstr "现金统计"
 
-#: app.py:2302
+#: app.py:2357
 msgid "Statistiche & Gestione Investimenti"
 msgstr "统计与投资管理"
 
-#: app.py:2413
+#: app.py:2468
 msgid "Statistiche Fondo Pensione"
 msgstr "养老基金统计数据"
 
@@ -523,7 +523,7 @@ msgstr "日期"
 
 #: templates/analytics.html:308 templates/analytics_banca.html:314
 #: templates/analytics_contanti.html:232 templates/analytics_pensione.html:389
-#: templates/importa_anteprima.html:15
+#: templates/importa_anteprima.html:16
 #: templates/modifica_transazione_onchain.html:14 templates/transazioni.html:234
 #: templates/transazioni_lightning.html:179
 #: templates/transazioni_onchain.html:178
@@ -567,9 +567,9 @@ msgstr "关闭"
 msgid "Totale Speso"
 msgstr "总支出"
 
-#: templates/analytics.html:468
-msgid "Saldo Progressivo"
-msgstr "渐进平衡"
+#: templates/analytics.html:469
+msgid "Controvalore"
+msgstr "反价值"
 
 #: templates/analytics_banca.html:18
 msgid "Patrimonio Attuale sul Conto Banca"
@@ -1185,34 +1185,42 @@ msgstr "导入预览 - ₿eesy"
 msgid "Anteprima Importazione"
 msgstr "导入预览"
 
-#: templates/importa_anteprima.html:16 templates/transazioni.html:238
+#: templates/importa_anteprima.html:15
+msgid "Competenza"
+msgstr "专业知识"
+
+#: templates/importa_anteprima.html:17 templates/transazioni.html:238
 #, python-format
 msgid "Importo (%(simbolo)s)"
 msgstr "金额 (%(simbolo)s)"
 
-#: templates/importa_anteprima.html:17 templates/transazioni.html:241
+#: templates/importa_anteprima.html:18 templates/transazioni.html:241
 msgid "Controvalore BTC"
 msgstr "比特币价值"
 
-#: templates/importa_anteprima.html:18
+#: templates/importa_anteprima.html:19
 #: templates/modifica_transazione_onchain.html:17 templates/transazioni.html:235
 #: templates/transazioni_lightning.html:180
 #: templates/transazioni_onchain.html:179
 msgid "Categoria"
 msgstr "类别"
 
-#: templates/importa_anteprima.html:19
+#: templates/importa_anteprima.html:20
 #: templates/modifica_transazione_onchain.html:25 templates/transazioni.html:236
 #: templates/transazioni_lightning.html:181
 #: templates/transazioni_onchain.html:180
 msgid "Sottocategoria"
 msgstr "子类别"
 
-#: templates/importa_anteprima.html:61
+#: templates/importa_anteprima.html:31
+msgid "Opzionale: lascia vuoto se coincide con la data di cassa"
+msgstr "可选：如果与结账日期一致，请留空"
+
+#: templates/importa_anteprima.html:68
 msgid "Ricorda queste associazioni per i prossimi caricamenti"
 msgstr "请记住这些关联，以便将来上传"
 
-#: templates/importa_anteprima.html:65
+#: templates/importa_anteprima.html:72
 msgid "Conferma e Salva tutto nel Database"
 msgstr "确认并保存数据库中的所有数据"
 
@@ -1457,6 +1465,14 @@ msgid "Data (YYYY-MM-DD):"
 msgstr "日期（YYYY-MM-DD）："
 
 #: templates/modifica_transazione.html:16
+msgid "Data competenza (opzionale):"
+msgstr "能力证明日期（可选）："
+
+#: templates/modifica_transazione.html:23
+msgid "Lascia vuoto se coincide con la data di cassa"
+msgstr "如果与结账日期一致，请留空"
+
+#: templates/modifica_transazione.html:26
 #: templates/modifica_transazione_lightning.html:15
 #: templates/nuova_transazione.html:16
 #: templates/nuova_transazione_lightning.html:14
@@ -1464,7 +1480,7 @@ msgstr "日期（YYYY-MM-DD）："
 msgid "Descrizione:"
 msgstr "描述:"
 
-#: templates/modifica_transazione.html:25
+#: templates/modifica_transazione.html:35
 #: templates/modifica_transazione_lightning.html:18
 #: templates/nuova_transazione.html:25
 #: templates/nuova_transazione_lightning.html:17
@@ -1472,7 +1488,7 @@ msgstr "描述:"
 msgid "Categoria:"
 msgstr "类别:"
 
-#: templates/modifica_transazione.html:32
+#: templates/modifica_transazione.html:42
 #: templates/modifica_transazione_lightning.html:20
 #: templates/modifica_transazione_onchain.html:19
 #: templates/nuova_transazione.html:32
@@ -1481,7 +1497,7 @@ msgstr "类别:"
 msgid "Seleziona Categoria"
 msgstr "子类别"
 
-#: templates/modifica_transazione.html:55
+#: templates/modifica_transazione.html:65
 #: templates/modifica_transazione_lightning.html:36
 #: templates/nuova_transazione.html:55
 #: templates/nuova_transazione_lightning.html:39
@@ -1489,57 +1505,57 @@ msgstr "子类别"
 msgid "Sottocategoria:"
 msgstr "子类别:"
 
-#: templates/modifica_transazione.html:64 templates/nuova_transazione.html:68
+#: templates/modifica_transazione.html:74 templates/nuova_transazione.html:68
 msgid "Importo:"
 msgstr "数量："
 
-#: templates/modifica_transazione.html:88 templates/nuova_transazione.html:92
+#: templates/modifica_transazione.html:98 templates/nuova_transazione.html:92
 msgid "Tasso di Cambio:"
 msgstr "汇率："
 
-#: templates/modifica_transazione.html:97
+#: templates/modifica_transazione.html:107
 msgid "Lascia vuoto per ricalcolare il tasso automatico"
 msgstr "留空以重新计算自动费率"
 
-#: templates/modifica_transazione.html:104 templates/nuova_transazione.html:108
+#: templates/modifica_transazione.html:114 templates/nuova_transazione.html:108
 msgid "Conto:"
 msgstr "银行:"
 
-#: templates/modifica_transazione.html:106 templates/nuova_transazione.html:110
+#: templates/modifica_transazione.html:116 templates/nuova_transazione.html:110
 #: templates/transazioni.html:53 templates/transazioni.html:301
 msgid "Banca"
 msgstr "银行"
 
-#: templates/modifica_transazione.html:107 templates/nuova_transazione.html:111
+#: templates/modifica_transazione.html:117 templates/nuova_transazione.html:111
 #: templates/transazioni.html:69 templates/transazioni.html:302
 msgid "Contanti"
 msgstr "银行"
 
-#: templates/modifica_transazione.html:108 templates/nuova_transazione.html:112
+#: templates/modifica_transazione.html:118 templates/nuova_transazione.html:112
 #: templates/transazioni.html:86 templates/transazioni.html:303
 msgid "Investimenti"
 msgstr "投资业绩"
 
-#: templates/modifica_transazione.html:109 templates/nuova_transazione.html:113
+#: templates/modifica_transazione.html:119 templates/nuova_transazione.html:113
 #: templates/transazioni.html:100 templates/transazioni.html:304
 msgid "Pensione"
 msgstr "养老金"
 
-#: templates/modifica_transazione.html:114 templates/nuova_transazione.html:118
+#: templates/modifica_transazione.html:124 templates/nuova_transazione.html:118
 msgid "Note (opzionale)"
 msgstr "备注（可选）"
 
-#: templates/modifica_transazione.html:120
+#: templates/modifica_transazione.html:130
 #: templates/modifica_transazione_lightning.html:42
 #: templates/modifica_transazione_onchain.html:42 templates/profile.html:45
 msgid "Salva Modifiche"
 msgstr "保存更改"
 
-#: templates/modifica_transazione.html:123 templates/nuova_transazione.html:127
+#: templates/modifica_transazione.html:133 templates/nuova_transazione.html:127
 msgid "Torna alle transazioni"
 msgstr "返回交易记录"
 
-#: templates/modifica_transazione.html:146
+#: templates/modifica_transazione.html:156
 #: templates/modifica_transazione_lightning.html:72
 #: templates/nuova_transazione.html:151
 #: templates/nuova_transazione_lightning.html:81
@@ -2187,9 +2203,6 @@ msgstr "费用"
 #~ msgid "Questa valuta verrà usata come preferita e per le nuove transazioni."
 #~ msgstr "此货币将作为您的首选货币用于新的交易."
 
-#~ msgid "Controvalore"
-#~ msgstr "反价值"
-
 #~ msgid "Importo (satoshi)"
 #~ msgstr "新金额 €"
 
@@ -2225,3 +2238,6 @@ msgstr "费用"
 
 #~ msgid "Elimina errore"
 #~ msgstr "删除错误"
+
+#~ msgid "Saldo Progressivo"
+#~ msgstr "渐进平衡"

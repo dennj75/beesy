@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 19:34+0100\n"
-"PO-Revision-Date: 2026-12-24 19:43+0100\n"
+"POT-Creation-Date: 2026-12-31 16:12+0100\n"
+"PO-Revision-Date: 2026-12-31 16:15+0100\n"
 "Last-Translator: \n"
 "Language-Team: en <LL@li.org>\n"
 "Language: en\n"
@@ -55,7 +55,7 @@ msgstr "Claim online games"
 msgid "Plusvalenze Investimenti"
 msgstr "Capital Gains Investments"
 
-#: app.py:113 templates/importa_anteprima.html:82
+#: app.py:113 templates/importa_anteprima.html:89
 msgid "Altro"
 msgstr "Other"
 
@@ -335,57 +335,57 @@ msgstr "Emergencies"
 msgid "Sostituzione tech"
 msgstr "Tech replacement"
 
-#: app.py:447
+#: app.py:453
 msgid "Disponibilità (Banca/Contanti)"
 msgstr "Availability (Bank/Cash)"
 
-#: app.py:448
+#: app.py:454
 msgid "Investimenti/Pensione"
 msgstr "Investments/Pension"
 
-#: app.py:449
+#: app.py:455
 msgid "Lightning"
 msgstr "Lightning"
 
-#: app.py:450
+#: app.py:456
 msgid "On-chain"
 msgstr "On-chain"
 
-#: app.py:577
+#: app.py:583
 msgid "Importo non valido"
 msgstr "Invalid amount"
 
-#: app.py:1924
+#: app.py:1977
 #, python-format
 msgid "Statistiche %(simbolo)s"
 msgstr "Statistics %(simbolo)s"
 
-#: app.py:1925
+#: app.py:1978
 msgid "Statistiche Lightning (⚡)"
 msgstr "Statistics Lightning (⚡️)"
 
-#: app.py:1926
+#: app.py:1979
 msgid "Statistiche On-chain (₿)"
 msgstr "Statistics On-chain (₿)"
 
-#: app.py:1935 templates/analytics.html:1 templates/base.html:220
+#: app.py:1988 templates/analytics.html:1 templates/base.html:220
 #: templates/base.html:232 templates/base.html:247
 msgid "Statistiche"
 msgstr "Statistics"
 
-#: app.py:2025 templates/analytics_banca.html:1
+#: app.py:2080 templates/analytics_banca.html:1
 msgid "Statistiche Conto Banca"
 msgstr "Bank Account Statistics"
 
-#: app.py:2117 templates/analytics_contanti.html:1
+#: app.py:2172 templates/analytics_contanti.html:1
 msgid "Statistiche Contante"
 msgstr "Cash Statistics"
 
-#: app.py:2302
+#: app.py:2357
 msgid "Statistiche & Gestione Investimenti"
 msgstr "Statistics & Investment Management"
 
-#: app.py:2413
+#: app.py:2468
 msgid "Statistiche Fondo Pensione"
 msgstr "Pension Fund Statistics"
 
@@ -521,7 +521,7 @@ msgstr "Date"
 
 #: templates/analytics.html:308 templates/analytics_banca.html:314
 #: templates/analytics_contanti.html:232 templates/analytics_pensione.html:389
-#: templates/importa_anteprima.html:15
+#: templates/importa_anteprima.html:16
 #: templates/modifica_transazione_onchain.html:14 templates/transazioni.html:234
 #: templates/transazioni_lightning.html:179 templates/transazioni_onchain.html:178
 msgid "Descrizione"
@@ -564,9 +564,9 @@ msgstr "Close"
 msgid "Totale Speso"
 msgstr "Total Spent"
 
-#: templates/analytics.html:468
-msgid "Saldo Progressivo"
-msgstr "Running Balance"
+#: templates/analytics.html:469
+msgid "Controvalore"
+msgstr "Equivalent value"
 
 #: templates/analytics_banca.html:18
 msgid "Patrimonio Attuale sul Conto Banca"
@@ -1195,32 +1195,40 @@ msgstr "Import Preview - ₿eesy"
 msgid "Anteprima Importazione"
 msgstr "Import Preview"
 
-#: templates/importa_anteprima.html:16 templates/transazioni.html:238
+#: templates/importa_anteprima.html:15
+msgid "Competenza"
+msgstr "Competence"
+
+#: templates/importa_anteprima.html:17 templates/transazioni.html:238
 #, python-format
 msgid "Importo (%(simbolo)s)"
 msgstr "FT %(simbolo)s"
 
-#: templates/importa_anteprima.html:17 templates/transazioni.html:241
+#: templates/importa_anteprima.html:18 templates/transazioni.html:241
 msgid "Controvalore BTC"
 msgstr "BTC value"
 
-#: templates/importa_anteprima.html:18
+#: templates/importa_anteprima.html:19
 #: templates/modifica_transazione_onchain.html:17 templates/transazioni.html:235
 #: templates/transazioni_lightning.html:180 templates/transazioni_onchain.html:179
 msgid "Categoria"
 msgstr "Category"
 
-#: templates/importa_anteprima.html:19
+#: templates/importa_anteprima.html:20
 #: templates/modifica_transazione_onchain.html:25 templates/transazioni.html:236
 #: templates/transazioni_lightning.html:181 templates/transazioni_onchain.html:180
 msgid "Sottocategoria"
 msgstr "Subcategory"
 
-#: templates/importa_anteprima.html:61
+#: templates/importa_anteprima.html:31
+msgid "Opzionale: lascia vuoto se coincide con la data di cassa"
+msgstr "Optional: leave blank if it matches the cash register date"
+
+#: templates/importa_anteprima.html:68
 msgid "Ricorda queste associazioni per i prossimi caricamenti"
 msgstr "Remember these associations for future uploads"
 
-#: templates/importa_anteprima.html:65
+#: templates/importa_anteprima.html:72
 msgid "Conferma e Salva tutto nel Database"
 msgstr "Confirm and Save All in Database"
 
@@ -1457,6 +1465,14 @@ msgid "Data (YYYY-MM-DD):"
 msgstr "Date (YYYY-MM-DD):"
 
 #: templates/modifica_transazione.html:16
+msgid "Data competenza (opzionale):"
+msgstr "Optional: leave blank if it matches the cash register date"
+
+#: templates/modifica_transazione.html:23
+msgid "Lascia vuoto se coincide con la data di cassa"
+msgstr "Leave blank if it matches the cash date"
+
+#: templates/modifica_transazione.html:26
 #: templates/modifica_transazione_lightning.html:15
 #: templates/nuova_transazione.html:16
 #: templates/nuova_transazione_lightning.html:14
@@ -1464,7 +1480,7 @@ msgstr "Date (YYYY-MM-DD):"
 msgid "Descrizione:"
 msgstr "Description:"
 
-#: templates/modifica_transazione.html:25
+#: templates/modifica_transazione.html:35
 #: templates/modifica_transazione_lightning.html:18
 #: templates/nuova_transazione.html:25
 #: templates/nuova_transazione_lightning.html:17
@@ -1472,7 +1488,7 @@ msgstr "Description:"
 msgid "Categoria:"
 msgstr "Category:"
 
-#: templates/modifica_transazione.html:32
+#: templates/modifica_transazione.html:42
 #: templates/modifica_transazione_lightning.html:20
 #: templates/modifica_transazione_onchain.html:19
 #: templates/nuova_transazione.html:32
@@ -1481,7 +1497,7 @@ msgstr "Category:"
 msgid "Seleziona Categoria"
 msgstr "Select Category"
 
-#: templates/modifica_transazione.html:55
+#: templates/modifica_transazione.html:65
 #: templates/modifica_transazione_lightning.html:36
 #: templates/nuova_transazione.html:55
 #: templates/nuova_transazione_lightning.html:39
@@ -1489,57 +1505,57 @@ msgstr "Select Category"
 msgid "Sottocategoria:"
 msgstr "Subcategory:"
 
-#: templates/modifica_transazione.html:64 templates/nuova_transazione.html:68
+#: templates/modifica_transazione.html:74 templates/nuova_transazione.html:68
 msgid "Importo:"
 msgstr "Amount:"
 
-#: templates/modifica_transazione.html:88 templates/nuova_transazione.html:92
+#: templates/modifica_transazione.html:98 templates/nuova_transazione.html:92
 msgid "Tasso di Cambio:"
 msgstr "Exchange Rate (Currency/EUR):"
 
-#: templates/modifica_transazione.html:97
+#: templates/modifica_transazione.html:107
 msgid "Lascia vuoto per ricalcolare il tasso automatico"
 msgstr "Leave blank to recalculate the automatic rate"
 
-#: templates/modifica_transazione.html:104 templates/nuova_transazione.html:108
+#: templates/modifica_transazione.html:114 templates/nuova_transazione.html:108
 msgid "Conto:"
 msgstr "Account:"
 
-#: templates/modifica_transazione.html:106 templates/nuova_transazione.html:110
+#: templates/modifica_transazione.html:116 templates/nuova_transazione.html:110
 #: templates/transazioni.html:53 templates/transazioni.html:301
 msgid "Banca"
 msgstr "Bank"
 
-#: templates/modifica_transazione.html:107 templates/nuova_transazione.html:111
+#: templates/modifica_transazione.html:117 templates/nuova_transazione.html:111
 #: templates/transazioni.html:69 templates/transazioni.html:302
 msgid "Contanti"
 msgstr "Cash"
 
-#: templates/modifica_transazione.html:108 templates/nuova_transazione.html:112
+#: templates/modifica_transazione.html:118 templates/nuova_transazione.html:112
 #: templates/transazioni.html:86 templates/transazioni.html:303
 msgid "Investimenti"
 msgstr "Investments"
 
-#: templates/modifica_transazione.html:109 templates/nuova_transazione.html:113
+#: templates/modifica_transazione.html:119 templates/nuova_transazione.html:113
 #: templates/transazioni.html:100 templates/transazioni.html:304
 msgid "Pensione"
 msgstr "Pension"
 
-#: templates/modifica_transazione.html:114 templates/nuova_transazione.html:118
+#: templates/modifica_transazione.html:124 templates/nuova_transazione.html:118
 msgid "Note (opzionale)"
 msgstr "Notes (optional)"
 
-#: templates/modifica_transazione.html:120
+#: templates/modifica_transazione.html:130
 #: templates/modifica_transazione_lightning.html:42
 #: templates/modifica_transazione_onchain.html:42 templates/profile.html:45
 msgid "Salva Modifiche"
 msgstr "Save Changes"
 
-#: templates/modifica_transazione.html:123 templates/nuova_transazione.html:127
+#: templates/modifica_transazione.html:133 templates/nuova_transazione.html:127
 msgid "Torna alle transazioni"
 msgstr "Return to transactions"
 
-#: templates/modifica_transazione.html:146
+#: templates/modifica_transazione.html:156
 #: templates/modifica_transazione_lightning.html:72
 #: templates/nuova_transazione.html:151
 #: templates/nuova_transazione_lightning.html:81
@@ -2182,9 +2198,6 @@ msgstr "Fee"
 #~ msgid "Questa valuta verrà usata come preferita e per le nuove transazioni."
 #~ msgstr "Default Currency for New Transactions."
 
-#~ msgid "Controvalore"
-#~ msgstr "Countervalue"
-
 #~ msgid "Importo (satoshi)"
 #~ msgstr "Amount (satoshi)"
 
@@ -2220,3 +2233,6 @@ msgstr "Fee"
 
 #~ msgid "Elimina errore"
 #~ msgstr "Delete error"
+
+#~ msgid "Saldo Progressivo"
+#~ msgstr "Running Balance"

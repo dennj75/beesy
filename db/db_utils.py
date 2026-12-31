@@ -117,7 +117,8 @@ def inizializza_db():
         ('user_id', 'INTEGER DEFAULT 1'),
         ('conto', "TEXT DEFAULT 'BANCA'"),
         ('note', "TEXT DEFAULT ''"),
-        ('bloccata', 'INTEGER DEFAULT 0')
+        ('bloccata', 'INTEGER DEFAULT 0'),
+        ('data_competenza', 'TEXT')
     ]
 
     for nome_col, tipo in colonne_extra:
@@ -223,6 +224,16 @@ def inizializza_db():
             FOREIGN KEY (user_id) REFERENCES users (id)
         )        
     ''')
+
+
+def assicura_colonna_data_competenza(conn):
+    cursor = conn.cursor()
+    cursor.execute("PRAGMA table_info(transazioni)")
+    colonne = [row[1] for row in cursor.fetchall()]
+    if "data_competenza" not in colonne:
+        cursor.execute(
+            "ALTER TABLE transazioni ADD COLUMN data_competenza TEXT")
+        conn.commit()
 
     # Esempi di default per il mapping
     cursor.execute("SELECT COUNT(*) FROM mapping_categorie")
@@ -583,10 +594,14 @@ def leggi_transazioni_filtrate_lightning(filtro_data, user_id):
 
 def salva_su_db(user_id, data, descrizione, categoria, sottocategoria,
                 importo, controvalore_btc=0, valore_btc_eur=0, conto='BANCA', note='',
-                valuta='EUR', importo_valuta_base=None, tasso_cambio=1.0, bloccata=0):
+                valuta='EUR', importo_valuta_base=None, tasso_cambio=1.0, bloccata=0,
+                data_competenza=None):
 
     if importo_valuta_base is None:
         importo_valuta_base = float(importo)
+
+    data_competenza_pulita = (str(data_competenza).strip()
+                              if data_competenza else None) or None
 
     conn = get_db_connection()
     try:
@@ -606,9 +621,10 @@ def salva_su_db(user_id, data, descrizione, categoria, sottocategoria,
                 valuta,
                 importo_valuta_base,
                 tasso_cambio,
-                bloccata
+                bloccata,
+                data_competenza
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ''', (
             user_id,
             data,
@@ -623,7 +639,8 @@ def salva_su_db(user_id, data, descrizione, categoria, sottocategoria,
             valuta,
             float(importo_valuta_base),
             float(tasso_cambio),
-            int(bloccata)
+            int(bloccata),
+            data_competenza_pulita
         ))
         conn.commit()
     finally:
@@ -963,15 +980,17 @@ def ripristino_database_completo(user_id, dati_json):
             valuta = t.get('valuta', 'EUR')
             imp_base = t.get('importo_valuta_base', imp_orig)
             tasso = t.get('tasso_cambio', 1.0)
+            data_competenza = (str(t.get('data_competenza')).strip()
+                               if t.get('data_competenza') else None) or None
 
             cursor.execute('''
                 INSERT INTO transazioni (
-                    data, descrizione, categoria, sottocategoria, importo, 
+                    data, data_competenza, descrizione, categoria, sottocategoria, importo, 
                     controvalore_btc, valore_btc_eur, conto, note, user_id,
                     valuta, importo_valuta_base, tasso_cambio
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ''', (
-                t['data'], t['descrizione'], t['categoria'], t['sottocategoria'], imp_orig,
+                t['data'], data_competenza, t['descrizione'], t['categoria'], t['sottocategoria'], imp_orig,
                 t.get('controvalore_btc', 0), t.get('valore_btc_eur', 0), t.get(
                     'conto', 'BANCA'), t.get('note', ''), user_id,
                 valuta, imp_base, tasso
@@ -1236,6 +1255,23 @@ def pulisci_mese(mese_input):
     return None
 
 
+def _espressione_data_filtro(tabella):
+    """Usa data_competenza solo per le transazioni fiat (se valorizzata)."""
+    if tabella == "transazioni":
+        return "COALESCE(NULLIF(TRIM(data_competenza), ''), data)"
+    return "data"
+
+
+def _costruisci_filtro_tempo(col_data, mese=None, anno=None):
+    if mese and '-' in str(mese):
+        return f"AND {col_data} LIKE ?", [f"{mese.strip()}%"]
+    if mese and anno:
+        return f"AND {col_data} LIKE ?", [f"{str(anno).strip()}-{str(mese).strip().zfill(2)}%"]
+    if anno:
+        return f"AND {col_data} LIKE ?", [f"{str(anno).strip()}%"]
+    return "", []
+
+
 def get_spese_per_categoria_filtrate(user_id, tipo_conto, mese=None, anno=None, conto=None):
     import sqlite3
 
@@ -1243,7 +1279,6 @@ def get_spese_per_categoria_filtrate(user_id, tipo_conto, mese=None, anno=None, 
     conn.row_factory = sqlite3.Row
     cursor = conn.cursor()
 
-    # 1. Impostiamo la tabella e la colonna del valore in base al tipo di conto (Fiat, Lightning o On-Chain)
     if tipo_conto == 'LIGHTNING':
         tabella = "transazioni_lightning"
         colonna_valore = "ABS(satoshi)"
@@ -1254,46 +1289,33 @@ def get_spese_per_categoria_filtrate(user_id, tipo_conto, mese=None, anno=None, 
         tabella = "transazioni"
         colonna_valore = "COALESCE(importo_valuta_base, importo)"
 
-    filtro_tempo = ""
     parametri = [user_id]
 
-    # 2. Gestiamo il filtro del conto solo se viene esplicitamente passato (es. 'BANCA')
     filtro_conto = ""
     if conto and tipo_conto not in ['LIGHTNING', 'ONCHAIN']:
         filtro_conto = "AND conto = ?"
         parametri.append(conto)
 
-    # 3. Gestione dei filtri temporali (Mese o Anno)
-    if mese and '-' in str(mese):
-        filtro_tempo = "AND data LIKE ?"
-        parametri.append(f"{mese.strip()}%")
-    elif mese and anno:
-        filtro_tempo = "AND data LIKE ?"
-        parametri.append(f"{str(anno).strip()}-{str(mese).strip().zfill(2)}%")
-    elif anno:
-        filtro_tempo = "AND data LIKE ?"
-        parametri.append(f"{str(anno).strip()}%")
+    col_data = _espressione_data_filtro(tabella)
+    filtro_tempo, params_tempo = _costruisci_filtro_tempo(
+        col_data, mese=mese, anno=anno)
+    parametri.extend(params_tempo)
 
-    # 4. Costruzione della query SQL in base alla vista in cui ci troviamo
     if tipo_conto in ['LIGHTNING', 'ONCHAIN']:
-        # Per le cripto la logica è semplice (prende tutto tranne le entrate)
         query = f"""
-            SELECT categoria, SUM({colonna_valore}) as totale 
-            FROM {tabella} 
-            WHERE user_id=? 
+            SELECT categoria, SUM({colonna_valore}) as totale
+            FROM {tabella}
+            WHERE user_id=?
             AND LOWER(TRIM(categoria)) != 'entrate'
             {filtro_tempo}
             GROUP BY categoria
             ORDER BY totale DESC
         """
     elif conto == 'BANCA':
-        # --- VISTA BANCA ---
-        # Qui vogliamo vedere TUTTE le uscite reali dal conto, compresi i giroconti e gli investimenti.
-        # Escludiamo solo le entrate e il saldo iniziale, senza tagliare fuori Patrimonio & Finanze!
         query = f"""
-            SELECT categoria, SUM({colonna_valore}) as totale 
-            FROM {tabella} 
-            WHERE user_id=? 
+            SELECT categoria, SUM({colonna_valore}) as totale
+            FROM {tabella}
+            WHERE user_id=?
             {filtro_conto}
             AND LOWER(TRIM(categoria)) != 'entrate'
             AND LOWER(descrizione) NOT LIKE '%saldo iniziale%'
@@ -1303,18 +1325,15 @@ def get_spese_per_categoria_filtrate(user_id, tipo_conto, mese=None, anno=None, 
             ORDER BY totale DESC
         """
     else:
-        # --- VISTA GENERALE / BILANCIO DI VITA ---
-        # Qui invece vogliamo il bilancio pulito, quindi escludiamo i giroconti interni
-        # per non falsificare le spese di vita quotidiana.
         query = f"""
-            SELECT categoria, SUM({colonna_valore}) as totale 
-            FROM {tabella} 
-            WHERE user_id=? 
+            SELECT categoria, SUM({colonna_valore}) as totale
+            FROM {tabella}
+            WHERE user_id=?
             {filtro_conto}
             AND LOWER(TRIM(categoria)) != 'entrate'
             AND LOWER(descrizione) NOT LIKE '%saldo iniziale%'
             AND NOT (
-                LOWER(TRIM(categoria)) IN ('patrimonio & finanze', 'patrimonio e finanze') 
+                LOWER(TRIM(categoria)) IN ('patrimonio & finanze', 'patrimonio e finanze')
                 AND LOWER(TRIM(COALESCE(sottocategoria, ''))) NOT IN ('imposte di bollo / ivafe', 'commissioni bancarie', 'bolli', 'commissioni')
             )
             AND LOWER(TRIM(sottocategoria)) NOT IN ('acquisto titoli', 'versamento pensione', 'giroconto', 'prelievo contanti')
@@ -1328,7 +1347,6 @@ def get_spese_per_categoria_filtrate(user_id, tipo_conto, mese=None, anno=None, 
     righe = cursor.fetchall()
     conn.close()
 
-    # 5. Prepariamo le liste per il grafico (Labels e Valori)
     labels_spese = [r[0] if r[0] else "Generale" for r in righe]
 
     if tipo_conto == 'LIGHTNING':
@@ -1358,8 +1376,6 @@ def get_entrate_per_sottocategoria(user_id, tipo_conto, mese=None, anno=None, co
         tabella = "transazioni"
         colonna_valore = "COALESCE(importo_valuta_base, importo)"
 
-    filtro_tempo = ""
-    # Aggiungiamo il conto nei parametri iniziali per la tabella transazioni fiat
     parametri = [user_id]
 
     filtro_conto = ""
@@ -1367,22 +1383,17 @@ def get_entrate_per_sottocategoria(user_id, tipo_conto, mese=None, anno=None, co
         filtro_conto = "AND conto = ?"
         parametri.append(conto)
 
-    if mese and '-' in str(mese):
-        filtro_tempo = "AND data LIKE ?"
-        parametri.append(f"{mese.strip()}%")
-    elif mese and anno:
-        filtro_tempo = "AND data LIKE ?"
-        parametri.append(f"{str(anno).strip()}-{str(mese).strip().zfill(2)}%")
-    elif anno:
-        filtro_tempo = "AND data LIKE ?"
-        parametri.append(f"{str(anno).strip()}%")
+    col_data = _espressione_data_filtro(tabella)
+    filtro_tempo, params_tempo = _costruisci_filtro_tempo(
+        col_data, mese=mese, anno=anno)
+    parametri.extend(params_tempo)
 
     query = f"""
-        SELECT sottocategoria, SUM(ABS({colonna_valore})) as totale 
-        FROM {tabella} 
-        WHERE user_id=? 
+        SELECT sottocategoria, SUM(ABS({colonna_valore})) as totale
+        FROM {tabella}
+        WHERE user_id=?
         {filtro_conto}
-        AND LOWER(TRIM(categoria)) = 'entrate' 
+        AND LOWER(TRIM(categoria)) = 'entrate'
         {filtro_tempo}
         GROUP BY sottocategoria
         ORDER BY totale DESC
@@ -1417,32 +1428,24 @@ def get_bilancio_periodo(user_id, tipo_conto, mese=None, anno=None, conto=None):
     else:
         tabella, colonna = "transazioni", "COALESCE(importo_valuta_base, importo)"
 
-    filtro_tempo = ""
     parametri = [user_id]
 
-    # Applichiamo il filtro sul conto SOLO SE viene esplicitamente richiesto (es. 'BANCA')
     filtro_conto = ""
     if conto and tipo_conto not in ['LIGHTNING', 'ONCHAIN']:
         filtro_conto = "AND conto = ?"
         parametri.append(conto)
 
-    if mese and '-' in str(mese):
-        filtro_tempo = "AND data LIKE ?"
-        parametri.append(f"{mese.strip()}%")
-    elif mese and anno:
-        filtro_tempo = "AND data LIKE ?"
-        parametri.append(f"{str(anno).strip()}-{str(mese).strip().zfill(2)}%")
-    elif anno:
-        filtro_tempo = "AND data LIKE ?"
-        parametri.append(f"{str(anno).strip()}%")
+    col_data = _espressione_data_filtro(tabella)
+    filtro_tempo, params_tempo = _costruisci_filtro_tempo(
+        col_data, mese=mese, anno=anno)
+    parametri.extend(params_tempo)
 
-    # 1. Query Entrate
     query_entrate = f"""
-        SELECT COALESCE(SUM(ABS({colonna})), 0.0) 
-        FROM {tabella} 
-        WHERE user_id=? 
+        SELECT COALESCE(SUM(ABS({colonna})), 0.0)
+        FROM {tabella}
+        WHERE user_id=?
         {filtro_conto}
-        AND LOWER(TRIM(categoria)) = 'entrate' 
+        AND LOWER(TRIM(categoria)) = 'entrate'
         AND LOWER(descrizione) NOT LIKE '%saldo iniziale%'
         AND LOWER(sottocategoria) NOT LIKE '%rimborso%'
         {filtro_tempo}
@@ -1451,12 +1454,11 @@ def get_bilancio_periodo(user_id, tipo_conto, mese=None, anno=None, conto=None):
     row_entrate = cursor.fetchone()
     totale_entrate = row_entrate[0] if row_entrate and row_entrate[0] is not None else 0.0
 
-    # 2. Query Spese
     if conto == 'BANCA':
         query_spese = f"""
-            SELECT COALESCE(SUM(ABS({colonna})), 0.0) 
-            FROM {tabella} 
-            WHERE user_id=? 
+            SELECT COALESCE(SUM(ABS({colonna})), 0.0)
+            FROM {tabella}
+            WHERE user_id=?
             {filtro_conto}
             AND LOWER(TRIM(categoria)) != 'entrate'
             AND LOWER(descrizione) NOT LIKE '%saldo iniziale%'
@@ -1465,9 +1467,9 @@ def get_bilancio_periodo(user_id, tipo_conto, mese=None, anno=None, conto=None):
         """
     else:
         query_spese = f"""
-            SELECT COALESCE(SUM(ABS({colonna})), 0.0) 
-            FROM {tabella} 
-            WHERE user_id=? 
+            SELECT COALESCE(SUM(ABS({colonna})), 0.0)
+            FROM {tabella}
+            WHERE user_id=?
             {filtro_conto}
             AND LOWER(TRIM(categoria)) != 'entrate'
             AND LOWER(descrizione) NOT LIKE '%saldo iniziale%'
@@ -1488,7 +1490,7 @@ def get_bilancio_periodo(user_id, tipo_conto, mese=None, anno=None, conto=None):
 
 def registra_transazione_conto(user_id, data, descrizione, categoria, sottocategoria, importo, conto,
                                controvalore_btc=None, valore_btc_eur=None, note='',
-                               valuta='EUR', importo_valuta_base=None, tasso_cambio=1.0):
+                               valuta='EUR', importo_valuta_base=None, tasso_cambio=1.0, data_competenza=None):
     """
     Gestisce automaticamente i trasferimenti BANCA ↔ CONTANTI e Giroconti Multi-Valuta con calcolo BTC.
     """

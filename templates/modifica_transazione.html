@@ -13,6 +13,16 @@
     value="{{ transazione.data }}"
   /><br /><br />
 
+  <label for="data_competenza">🗓️ {{ _('Data competenza (opzionale):') }}</label>
+  <input
+    type="date"
+    id="data_competenza"
+    name="data_competenza"
+    value="{{ transazione.data_competenza or '' }}"
+  />
+  <small style="color: #888;">{{ _('Lascia vuoto se coincide con la data di cassa') }}</small>
+  <br /><br />
+
   <label for="descrizione">📝 {{ _('Descrizione:') }}</label>
   <input
     type="text"

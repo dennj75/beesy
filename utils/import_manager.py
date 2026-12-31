@@ -1,27 +1,39 @@
-import pandas as pd
+import os
 import sqlite3
-import time
+import pandas as pd
 from datetime import datetime
 from utils.crypto import ottieni_valore_btc_eur, euro_to_btc
 
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DEFAULT_DB_PATH = os.path.join(BASE_DIR, 'database.db')
+
+
+def _get_db_path():
+    try:
+        from config import DB_PATH
+        if DB_PATH:
+            return DB_PATH
+    except ImportError:
+        pass
+    return DEFAULT_DB_PATH
+
 
 def indovina_categoria(descrizione, user_id):
-    descrizione_upper = descrizione.upper()
-
-    # 🛠️ FIX 1: Usa il nome corretto del tuo DB (beesy.db)
-    conn = sqlite3.connect('database.db')
+    descrizione_upper = (descrizione or '').upper()
+    conn = sqlite3.connect(_get_db_path())
     cursor = conn.cursor()
     try:
         cursor.execute(
-            "SELECT parola_chiave, categoria, sottocategoria FROM mapping_categorie")
+            "SELECT parola_chiave, categoria, sottocategoria FROM mapping_categorie"
+        )
         mappings = cursor.fetchall()
-    except:
-        mappings = []  # Se la tabella non esiste ancora
-    conn.close()
+    except Exception:
+        mappings = []
+    finally:
+        conn.close()
 
     for parola, cat, subcat in mappings:
-        # Usiamo .upper() anche sulla parola chiave per sicurezza
-        if parola.upper() in descrizione_upper:
+        if parola and parola.upper() in descrizione_upper:
             return cat, subcat
 
     return "Da Classificare", "Altro"

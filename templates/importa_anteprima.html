@@ -12,6 +12,7 @@
                 <thead class="table-warning text-dark">
                     <tr>
                         <th>{{ _('Data') }}</th>
+                        <th>{{ _('Competenza') }}</th>
                         <th>{{ _('Descrizione') }}</th>
                         <th>{{ _('Importo (%(simbolo)s)', simbolo=(current_user.default_currency | currency_symbol)) }}</th>
                         <th>{{ _('Controvalore BTC') }}</th>
@@ -23,6 +24,12 @@
                     {% for t in transazioni %}
                     <tr>
                         <td>{{ t.data }}<input type="hidden" name="data_{{ loop.index }}" value="{{ t.data }}"></td>
+                        <td>
+                            <input type="date"
+                                   name="comp_{{ loop.index }}"
+                                   class="form-control form-control-sm bg-dark text-white border-secondary"
+                                   title="{{ _('Opzionale: lascia vuoto se coincide con la data di cassa') }}">
+                        </td>
                         <td class="small">{{ t.descrizione }}<input type="hidden" name="desc_{{ loop.index }}" value="{{ t.descrizione }}"></td>
                         <td class="{{ 'text-success' if t.importo > 0 else 'text-danger' }} fw-bold">
                             {{ t.importo }} {{ current_user.default_currency | currency_symbol }}
