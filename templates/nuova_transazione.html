@@ -3,7 +3,8 @@
 {% block content %}
 
 <h1>➕ {{ _('Nuova transazione') }}</h1>
-<form method="post" action="{{ url_for('nuova_transazione') }}" onsubmit="document.querySelector('select[name=\'conto\']').disabled = false;">
+<form id="form-nuova-transazione" method="post" action="{{ url_for('nuova_transazione') }}">
+  <input type="hidden" name="tx_token" value="{{ tx_token }}">
   <label for="data">📅 {{ _('Data (YYYY-MM-DD):') }}</label>
   <input
     type="date"
@@ -201,5 +202,26 @@
   });
 
   document.getElementById("sottocategoria").addEventListener("change", applicaBlindatura);
+  const formNuovaTx = document.getElementById("form-nuova-transazione");
+  if (formNuovaTx) {
+    let inviato = false;
+    formNuovaTx.addEventListener("submit", (e) => {
+      if (inviato) {
+        e.preventDefault();
+        return;
+      }
+      inviato = true;
+
+      const contoSelect = document.querySelector("select[name='conto']");
+      if (contoSelect) contoSelect.disabled = false;
+
+      const btnSubmit = formNuovaTx.querySelector("button[type='submit']");
+      if (btnSubmit) {
+        btnSubmit.disabled = true;
+        btnSubmit.dataset.originalText = btnSubmit.innerHTML;
+        btnSubmit.innerHTML = "⏳ {{ _('Salvataggio...') }}";
+      }
+    });
+  }
 </script>
 {% endblock %}

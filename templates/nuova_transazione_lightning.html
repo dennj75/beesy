@@ -4,7 +4,8 @@
 <h1>{{ _('Bitcoin Lightning⚡️') }}</h1>
 <h1>➕ {{ _('Nuova transazione Lightning ⚡️') }}</h1>
 
-<form method="post" action="/nuova_transazione_lightning">
+<form id="form-nuova-lightning" method="post" action="/nuova_transazione_lightning">
+  <input type="hidden" name="tx_token" value="{{ tx_token }}">
   <label for="data">📅 {{ _('Data:') }}</label>
   <input type="date" id="data" name="data" required /><br /><br />
 
@@ -68,8 +69,9 @@
       const sottoSel = document.getElementById("sottocategoria");
       sottoSel.innerHTML = "";
 
-      if (categorie[categoriaSelezionata]) {
-        categorie[categoriaSelezionata].forEach(sotto => {
+      const lista = categorie[categoriaSelezionata];
+      if (lista && lista.length > 0) {
+        lista.forEach(sotto => {
           const opt = document.createElement("option");
           opt.value = sotto;
           opt.text = mappaTraduzioniSottocategorie[sotto] || sotto;
@@ -82,7 +84,7 @@
         sottoSel.appendChild(opt);
       }
     }
-  // Gestione degli eventi con chiusure corrette
+
     document.addEventListener("DOMContentLoaded", () => {
       popolaSottocategoria();
 
@@ -90,6 +92,40 @@
       if (catElem) {
         catElem.addEventListener("change", popolaSottocategoria);
       }
+    });
+
+    const formLightning = document.getElementById("form-nuova-lightning");
+    if (formLightning) {
+      let inviato = false;
+      const btnSubmit = formLightning.querySelector("button[type='submit']");
+
+      formLightning.addEventListener("submit", (e) => {
+        if (inviato) {
+          e.preventDefault();
+          return;
+        }
+        inviato = true;
+        if (btnSubmit) {
+          btnSubmit.disabled = true;
+          btnSubmit.innerHTML = "⏳ {{ _('Salvataggio...') }}";
+        }
+      });
+
+      formLightning.addEventListener("invalid", () => {
+        inviato = false;
+        if (btnSubmit) {
+          btnSubmit.disabled = false;
+          btnSubmit.innerHTML = "✅ {{ _('Aggiungi') }}";
+        }
+      }, true);
+    }
+
+    window.addEventListener("pageshow", (e) => {
+      if (e.persisted) {
+        window.location.reload();
+        return;
+      }
+      popolaSottocategoria();
     });
 </script>
 {% endblock %}

@@ -34,6 +34,7 @@ import hashlib
 import base64
 import time
 import traceback
+import uuid
 from datetime import datetime, date
 import secrets
 
@@ -566,6 +567,15 @@ def transazioni():
 @login_required
 def nuova_transazione():
     if request.method == 'POST':
+        # 1) Controllo anti-doppio invio / refresh tramite token
+        token_form = request.form.get('tx_token', '')
+        tokens_validi = session.get('tx_tokens', [])
+        if not token_form or token_form not in tokens_validi:
+            flash(_("Invio già elaborato o sessione scaduta."), "info")
+            return redirect(url_for('transazioni'))
+        tokens_validi.remove(token_form)
+        session['tx_tokens'] = tokens_validi
+
         data = request.form['data']
         descrizione = request.form['descrizione']
         categoria = request.form['categoria']
@@ -626,11 +636,18 @@ def nuova_transazione():
         except ValueError:
             return "Importo non valido", 400
 
+    # 2) Generazione token per il GET (form appena aperto)
+    tx_token = uuid.uuid4().hex
+    tokens_validi = session.get('tx_tokens', [])
+    tokens_validi.append(tx_token)
+    session['tx_tokens'] = tokens_validi[-10:]
+
     valuta_default = getattr(current_user, 'default_currency', 'EUR') or 'EUR'
     return render_template(
         'nuova_transazione.html',
         valute=VALUTE_SUPPORTATE,
         valuta_default=valuta_default,
+        tx_token=tx_token,
         transazione=[None, None, None, '', '', '', None, None],
         categorie=list(CATEGORIE.keys()),
         categorie_json=json.dumps(CATEGORIE))
@@ -1176,6 +1193,15 @@ def nuova_transazione_lightning():
     valuta_utente = getattr(current_user, 'default_currency', 'EUR') or 'EUR'
 
     if request.method == 'POST':
+        # 1) Controllo anti-doppio invio / refresh tramite token
+        token_form = request.form.get('tx_token', '')
+        tokens_validi = session.get('tx_tokens_lightning', [])
+        if not token_form or token_form not in tokens_validi:
+            flash(_("Invio già elaborato o sessione scaduta."), "info")
+            return redirect(url_for('transazioni_lightning'))
+        tokens_validi.remove(token_form)
+        session['tx_tokens_lightning'] = tokens_validi
+
         data = request.form.get('data', '')
         wallet = request.form.get('wallet', '')
         descrizione = request.form.get('descrizione', '')
@@ -1228,8 +1254,15 @@ def nuova_transazione_lightning():
             flash(f"Errore durante il salvataggio: {e}", "lightning_error")
             return redirect(url_for('nuova_transazione_lightning'))
 
+    # 2) Generazione token per il GET
+    tx_token = uuid.uuid4().hex
+    tokens_validi = session.get('tx_tokens_lightning', [])
+    tokens_validi.append(tx_token)
+    session['tx_tokens_lightning'] = tokens_validi[-10:]
+
     return render_template(
         'nuova_transazione_lightning.html',
+        tx_token=tx_token,
         categorie=list(CATEGORIE.keys()),
         categorie_json=json.dumps(CATEGORIE),
         valuta_utente=valuta_utente
@@ -1483,6 +1516,15 @@ def nuova_transazione_onchain():
     valuta_utente = getattr(current_user, 'default_currency', 'EUR') or 'EUR'
 
     if request.method == 'POST':
+        # 1) Controllo anti-doppio invio / refresh tramite token
+        token_form = request.form.get('tx_token', '')
+        tokens_validi = session.get('tx_tokens_onchain', [])
+        if not token_form or token_form not in tokens_validi:
+            flash(_("Invio già elaborato o sessione scaduta."), "info")
+            return redirect(url_for('transazioni_onchain'))
+        tokens_validi.remove(token_form)
+        session['tx_tokens_onchain'] = tokens_validi
+
         data = request.form.get('data', '')
         wallet = request.form.get('wallet', '')
         descrizione = request.form.get('descrizione', '')
@@ -1549,6 +1591,12 @@ def nuova_transazione_onchain():
             flash(f"Errore: {e}", "error")
             return redirect(url_for('nuova_transazione_onchain'))
 
+    # 2) Generazione token per il GET
+    tx_token = uuid.uuid4().hex
+    tokens_validi = session.get('tx_tokens_onchain', [])
+    tokens_validi.append(tx_token)
+    session['tx_tokens_onchain'] = tokens_validi[-10:]
+
     # GET: rendering del form con i placeholder e le categorie intatte
     placeholder_transazione = {
         "id": None, "data": "", "wallet": "", "descrizione": "",
@@ -1559,6 +1607,7 @@ def nuova_transazione_onchain():
     return render_template(
         'nuova_transazione_onchain.html',
         transazione_onchain=placeholder_transazione,
+        tx_token=tx_token,
         categorie=list(CATEGORIE.keys()),
         categorie_json=json.dumps(CATEGORIE),
         valuta_utente=valuta_utente

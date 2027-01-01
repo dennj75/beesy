@@ -3,7 +3,8 @@ content %}
 
     <h1>₿itcoin {{ _('on-chain🔗') }}</h1>
     <p>➕ {{ _('Nuova transazione ₿itcoin on-chain🔗') }}</p>
-    <form method="post" action="{{ url_for('nuova_transazione_onchain') }}">
+    <form id="form-nuova-onchain" method="post" action="{{ url_for('nuova_transazione_onchain') }}">
+      <input type="hidden" name="tx_token" value="{{ tx_token }}">
 
       <label for="data">📅 {{ _('Data:') }}</label>
       <input type="date" id="data" name="data" value="{{ transazione_onchain['data'] }}" required /><br /><br />
@@ -60,12 +61,14 @@ content %}
   const sottocategoriaAttuale = "{{ transazione_onchain['sottocategoria'] }}";
 
   function popolaSottocategoria() {
-    const categoriaSelezionata = document.getElementById("categoria").value;
+    const catSel = document.getElementById("categoria");
     const sottoSel = document.getElementById("sottocategoria");
+    const categoriaSelezionata = catSel.value;
     sottoSel.innerHTML = "";
 
-    if (categorie[categoriaSelezionata]) {
-      categorie[categoriaSelezionata].forEach(sotto => {
+    const lista = categorie[categoriaSelezionata];
+    if (lista && lista.length > 0) {
+      lista.forEach(sotto => {
         const opt = document.createElement("option");
         opt.value = sotto;
         opt.text = mappaTraduzioniSottocategorie[sotto] || sotto;
@@ -80,12 +83,51 @@ content %}
     }
   }
 
-  document.addEventListener("DOMContentLoaded", () => {
-    document.getElementById("categoria").value = categoriaAttuale;
+  function inizializzaFormOnchain() {
+    const catSel = document.getElementById("categoria");
+    if (categoriaAttuale && !catSel.value) {
+      catSel.value = categoriaAttuale;
+    }
     popolaSottocategoria();
+  }
+
+  document.addEventListener("DOMContentLoaded", inizializzaFormOnchain);
+  document.getElementById("categoria").addEventListener("change", popolaSottocategoria);
+
+  const formOnchain = document.getElementById("form-nuova-onchain");
+  if (formOnchain) {
+    let inviato = false;
+    const btnSubmit = formOnchain.querySelector("button[type='submit']");
+
+    formOnchain.addEventListener("submit", (e) => {
+      if (inviato) {
+        e.preventDefault();
+        return;
+      }
+      inviato = true;
+      if (btnSubmit) {
+        btnSubmit.disabled = true;
+        btnSubmit.innerHTML = "⏳ {{ _('Salvataggio...') }}";
+      }
+    });
+
+    // Se il browser blocca il submit per validazione (es. select vuota), sblocca il bottone
+    formOnchain.addEventListener("invalid", () => {
+      inviato = false;
+      if (btnSubmit) {
+        btnSubmit.disabled = false;
+        btnSubmit.innerHTML = "✅ {{ _('Aggiungi') }}";
+      }
+    }, true);
+  }
+
+  window.addEventListener("pageshow", (e) => {
+    if (e.persisted) {
+      window.location.reload();
+      return;
+    }
+    inizializzaFormOnchain();
   });
-  // Intercetta il cambio della macro-categoria e aggiorna le sottocategorie di conseguenza!
-document.getElementById("categoria").addEventListener("change", popolaSottocategoria);
 </script>
 {% endblock %}
     
